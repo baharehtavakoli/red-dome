@@ -151,13 +151,14 @@ window.GAME_CONFIG = {
      img = the page's picture; until it exists, fallback is shown (fit: "cover" | "contain" | "portrait"). */
   taleBook: "assets/scenes/tale/tale_book.webp", // the storybook on the desk, shown before every tale night
   tales: {
-    // night 1, after the Pool & Fountain: the princess, her castle, the prince in red; then he fights a guardian
+    // night 1, after the Pool & Fountain: the princess, her castle and its sleeping guardians, the prince in red at the gate, a guardian wakes; then the battle
     tale1: {
       host: "nasrin", kicker: "taleKicker1", title: "tale1Title", mission: "guard",
       pages: [
         { key: "tale1p1", img: "assets/scenes/tale/tale1_1.webp", fallback: "assets/characters/nasrin.webp", fit: "portrait" },
         { key: "tale1p2", img: "assets/scenes/tale/tale1_2.webp", fallback: "assets/scenes/intro/intro_ladies.webp" },
-        { key: "tale1p3", img: "assets/scenes/tale/tale1_3b.webp", fallback: "assets/scenes/tale/tale1_3.webp" },
+        { key: "tale1p3", img: "assets/scenes/tale/tale1_3b.webp", fallback: "assets/characters/nasrin.webp", fit: "portrait" },
+        { key: "tale1p4", img: "assets/scenes/tale/tale1_4.webp", fallback: "assets/scenes/battle/battle_bg.webp" },
       ],
     },
     // night 2, after the arch: the sage and the secret of the twin talismans
