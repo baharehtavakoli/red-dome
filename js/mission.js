@@ -109,7 +109,7 @@
     layer.innerHTML = `
       <div class="bt-stage" style="background-image:url('${art.bg}')">
         <div class="bt-top">
-          <button class="bt-later">${t("missionLater")}</button>
+          <button class="bt-later ms-x" aria-label="${U.esc(t("leaveTitle"))}"></button>
           <div class="bt-title">${t("guardTitle")}</div>
         </div>
         <div class="bt-bars">
@@ -129,12 +129,8 @@
       </div>`;
     mission.appendChild(layer);
     setTimeout(() => layer.classList.add("in"), 30);
-    layer.querySelector(".bt-later").addEventListener("click", () => {
-      over = true;
-      layer.remove();
-      const later = mission.querySelector(".ms-actions [data-later]");
-      if (later) later.click();
-    });
+    // leaving mid-fight asks first; the fight only moves when the player acts, so it simply waits
+    layer.querySelector(".bt-later").addEventListener("click", () => mission.askLeave && mission.askLeave(() => { over = true; layer.remove(); }));
 
     const $ = (s) => layer.querySelector(s);
     const boardEl = $(".bt-board"), fxEl = $(".bt-fx"), gEl = $(".bt-guardian"), pEl = $(".bt-prince");
@@ -738,13 +734,36 @@
           el.classList.remove("lost");
           el.classList.add("playing");
           el.querySelector("h3").textContent = t(id + "Title");
-          el.querySelector(".ms-actions").innerHTML = `<button class="btn ghost wide" data-later>${t("missionLater")}</button>`;
-          el.querySelector("[data-later]").addEventListener("click", close);
+          // while playing: no big "later" button, only the back icon on the frame's corner, and it asks first
+          el.querySelector(".ms-actions").innerHTML = "";
+          if (!el.querySelector(".ms-panel > .ms-x")) {
+            const x = document.createElement("button");
+            x.className = "ms-x";
+            x.setAttribute("aria-label", t("leaveTitle"));
+            x.addEventListener("click", () => el.askLeave());
+            el.querySelector(".ms-panel").appendChild(x);
+          }
           // 2. the game
           game(el.querySelector(".ms-body"), won, lost, m);
         };
+        // "are you sure?" before leaving a game that has started
+        el.askLeave = (before) => {
+          if (el.querySelector(".ms-ask")) return;
+          Sfx.play("click");
+          const box = document.createElement("div");
+          box.className = "ms-ask";
+          box.innerHTML = `<div class="ms-ask-card"><h4>${t("leaveTitle")}</h4><p>${t("leaveText")}</p>
+            <div class="ms-actions"><button class="btn gold wide" data-stay>${t("leaveStay")}</button>
+            <button class="btn ghost wide" data-out>${t("leaveGo")}</button></div></div>`;
+          el.appendChild(box);
+          setTimeout(() => box.classList.add("in"), 20);
+          box.querySelector("[data-stay]").addEventListener("click", () => { Sfx.play("click"); box.remove(); });
+          box.querySelector("[data-out]").addEventListener("click", () => { box.remove(); if (before) before(); close(); });
+        };
+        const dropX = () => { const x = el.querySelector(".ms-panel > .ms-x"); if (x) x.remove(); };
         // out of tries: no reward, play it again (now or later)
         const lost = () => {
+          dropX();
           Sfx.play("error");
           el.classList.remove("playing");
           el.classList.add("lost");
@@ -759,6 +778,7 @@
         };
         el.querySelector("[data-go]").addEventListener("click", start);
         function won(moves) {
+          dropX();
           // 3. done: reward and the tale goes on
           State.d.missions[id] = "done";
           const r = m.reward || {};

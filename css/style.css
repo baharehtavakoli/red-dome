@@ -1615,7 +1615,23 @@ html.ui-art #mission .gd-block { min-height: 54px; font-size: 18px; }
 #mission .bt-top { position: relative; display: flex; align-items: center; justify-content: space-between; padding: max(10px, env(safe-area-inset-top)) 12px 4px; }
 #mission .bt-title { font: 400 22px/1.2 var(--head); color: #ffd76a; text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
 html[dir="rtl"] #mission .bt-title { font: 800 19px/1.3 "Vazirmatn", sans-serif; }
-#mission .bt-later { padding: 7px 14px; border-radius: 16px; border: 1px solid rgba(243, 210, 122, .6); background: rgba(20, 6, 24, .5); color: #f7ecd5; font: 700 13px/1 "Nunito", "Vazirmatn", sans-serif; }
+#mission .bt-later { flex: none; }
+/* the back icon on the corner of a game (same medallion as the board's back button) */
+#mission .ms-x { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: url("../assets/ui/btn_back.webp") center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(40, 8, 8, .5)); }
+#mission .ms-x:active { transform: scale(.92); }
+#mission .ms-panel > .ms-x { position: absolute; z-index: 2; top: -12px; left: -10px; }
+#mission.playing .ms-actions:empty { display: none; }
+/* "leave the game?" */
+#mission .ms-ask { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: rgba(30, 6, 14, .55); opacity: 0; transition: opacity .2s; }
+#mission .ms-ask.in { opacity: 1; }
+#mission .ms-ask-card { width: min(320px, 100%); padding: 22px 20px 18px; text-align: center; color: var(--ink);
+  border: 28px solid transparent; border-image: url("../assets/ui/modal_frame.webp") 40 fill / 28px; filter: drop-shadow(0 10px 20px rgba(40, 8, 8, .5)); }
+#mission .ms-ask-card h4 { margin: 0 0 8px; font: 400 22px/1.2 var(--head); color: var(--red-d); }
+#mission .ms-ask-card p { margin: 0 0 14px; font: 700 14px/1.5 "Nunito", sans-serif; }
+html[dir="rtl"] #mission .ms-ask-card { direction: rtl; }
+html[dir="rtl"] #mission .ms-ask-card h4 { font: 800 19px/1.4 "Vazirmatn", sans-serif; }
+html[dir="rtl"] #mission .ms-ask-card p { font-family: "Vazirmatn", sans-serif; line-height: 1.8; }
 #mission .bt-bars { position: relative; display: flex; gap: 12px; padding: 4px 12px; direction: ltr; }
 #mission .bt-bar { flex: 1; }
 #mission .bt-bar b { display: block; margin-bottom: 3px; font: 800 12px/1 "Nunito", "Vazirmatn", sans-serif; color: #fff4d8; text-shadow: 0 1px 3px #000; }
