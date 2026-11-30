@@ -1,5 +1,7 @@
 /* Play tracking: what players do, to see where they stop (retention and the story funnel).
    Every event goes into a small local log (localStorage "rd_events", the last 400), shown in the debug panel.
+   When GAME_CONFIG.analytics.goatcounter is set (the site code, e.g. "reddome" for reddome.goatcounter.com),
+   each event is also counted there as an event path such as "game_win/fire" or "session/day-1".
    When GAME_CONFIG.analytics.url is set, each event is also sent there as JSON (navigator.sendBeacon).
    Nothing personal is recorded: a random player id, the day number since the first play, and the event.
    Test mode (?test=...) records nothing.
@@ -31,7 +33,18 @@
       const log = this.log();
       log.push(e);
       try { localStorage.setItem(KEY, JSON.stringify(log.slice(-MAX))); } catch (_) {}
-      const url = (GAME_CONFIG.analytics || {}).url;
+      const A = GAME_CONFIG.analytics || {};
+      // only the real site counts, never local testing
+      if (A.goatcounter && location.protocol === "https:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+        // one event = one path; the detail that matters for the funnel goes in the path, the language in the title
+        const path = [name, data.id || data.part || data.next || (name === "session" ? "day-" + data.day : "") || (name === "daily_gift" ? "day-" + data.day : "")]
+          .concat(data.ch ? ["challenge"] : []).concat(name === "session" && data.back ? ["back"] : []).filter(Boolean).join("/");
+        try {
+          const q = new URLSearchParams({ p: path, t: window.I18N ? I18N.lang : "", e: "true", rnd: Math.random().toString(36).slice(2) });
+          new Image().src = `https://${A.goatcounter}.goatcounter.com/count?${q}`;
+        } catch (_) {}
+      }
+      const url = A.url;
       if (url && navigator.sendBeacon) {
         try { navigator.sendBeacon(url, JSON.stringify(Object.assign({ id: trk.id, lang: window.I18N ? I18N.lang : "" }, e))); } catch (_) {}
       }

@@ -203,7 +203,7 @@ window.GAME_CONFIG = {
   challenge: { reward: { energy: 15, stars: 2 } },
 
   /* Play tracking (js/track.js): events are kept locally; set url to also send them to an analytics endpoint. */
-  analytics: { url: "" },
+  analytics: { goatcounter: "baharehtavakoli", url: "" },   // dashboard: https://baharehtavakoli.goatcounter.com
 
   /* Story missions (js/mission.js): a mini-game after a chapter, opened by domeParts[].mission. */
   missions: {

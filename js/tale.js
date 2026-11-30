@@ -101,7 +101,7 @@
       });
     },
 
-    /* After a tale night: the next night's book page, locked and blurred, with what unlocks it.
+    /* After a tale night: the next night's first picture, with what opens it.
        Resolves when the player closes it. Nothing after the last night. */
     tease(after) {
       const ps = GAME_CONFIG.domeParts, j = ps.findIndex((p, k) => k > after && p.tale && !State.d.dome[k]);
@@ -111,7 +111,7 @@
       Track.ev("tease", { next: ps[j].tale });
       return new Promise((resolve) => {
         UI.modal(`
-          <div class="tease-pic"><img src="${pic}" alt="" draggable="false"><span class="tease-lock">${Art.html("assets/ui/icons/lock.webp", "🔒", "tease-lk")}</span></div>
+          <div class="tease-pic"><img src="${pic}" alt="" draggable="false"></div>
           <small class="tease-kicker">${t(tale.kicker)}</small>
           <h3>${t(tale.title)}</h3>
           <p class="muted">${t("teaseText", { part: U.esc(ps[j].name) })}</p>
