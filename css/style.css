@@ -1635,7 +1635,11 @@ html[dir="rtl"] #mission .ms-ask-card h4 { font: 800 19px/1.4 "Vazirmatn", sans-
 #tale, #mission, #onboard, #lang-pick, #modal-root { max-width: 520px; margin: 0 auto; }
 #tale, #mission, #onboard { box-shadow: 0 0 40px rgba(0, 0, 0, .5); }
 /* tale pictures: the whole 4:5 painting, as tall as the page allows (no crop) */
-#tale .tl-pic { max-height: none; height: min(calc(100vh - 430px), 560px); width: calc(min(calc(100vh - 430px), 560px) * .8); max-width: 100%; align-self: center; }
+/* tale pictures: always the full width of the card at 4:5; the card grows to hold it. Only when the screen is
+   too short does the picture give up some height (trimmed evenly top and bottom), never width. */
+#tale .tl-pic { max-height: none; width: 100%; height: auto; flex: 0 1 auto; min-height: 140px; }
+#tale .tl-book > *, #tale .tl-page > :not(.tl-pic) { flex-shrink: 0; }
+#tale .tl-book > .tl-page { flex-shrink: 1; }
 html[dir="rtl"] #mission .ms-ask-card p { font-family: "Vazirmatn", sans-serif; line-height: 1.8; }
 #mission .bt-bars { position: relative; display: flex; gap: 12px; padding: 4px 12px; direction: ltr; }
 #mission .bt-bar { flex: 1; }
