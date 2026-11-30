@@ -503,73 +503,134 @@
     hud();
   }
 
-  /* ---------- The wall without a door: rotate the stones until the golden lines draw the door ---------- */
-  function door(body, done, fail, opts = {}) {
-    const C = 4, R = 5;
-    // connections per stone: N=1 E=2 S=4 W=8; 0 = a door panel inside the outline (does not turn)
-    const SOL = [6, 10, 10, 12, 5, 0, 0, 5, 5, 0, 0, 5, 5, 0, 0, 5, 3, 10, 10, 9];
-    const turn = (m, k) => { for (let i = 0; i < k % 4; i++) m = ((m << 1) | (m >> 3)) & 15; return m; };
-    const P = { 1: [50, 0], 2: [100, 50], 4: [50, 100], 8: [0, 50] };
-    const draw = (m) => {
-      const b = [1, 2, 4, 8].filter((x) => m & x);
-      if (b.length !== 2) return "";
-      const [a, c] = b.map((x) => P[x]);
-      const straight = (m === 5 || m === 10);
-      const d = straight ? `M${a[0]} ${a[1]} L${c[0]} ${c[1]}` : `M${a[0]} ${a[1]} Q50 50 ${c[0]} ${c[1]}`;
-      return `<svg viewBox="0 0 100 100"><path d="${d}" class="dr-line"/><path d="${d}" class="dr-core"/></svg>`;
+  /* ---------- The wall without a door: swap the bricks until the golden drawing of the door is whole ---------- */
+  // Stand-in picture (400x500) until the painted door_wall arrives: plum stone, a golden pointed-arch door,
+  // and a different small carving on every side brick, so no two bricks look alike.
+  function doorSvg() {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const blots = Array.from({ length: 70 }, () =>
+      `<circle cx="${(rnd() * 400) | 0}" cy="${(rnd() * 500) | 0}" r="${(6 + rnd() * 26) | 0}" fill="${rnd() < 0.5 ? "#8a5a6e" : "#3a2030"}" opacity="${(0.12 + rnd() * 0.2).toFixed(2)}"/>`).join("");
+    const star = (x, y, r) => {
+      const p = [];
+      for (let i = 0; i < 16; i++) { const a = (i * Math.PI) / 8, q = i % 2 ? r * 0.55 : r; p.push(`${(x + q * Math.sin(a)).toFixed(1)},${(y - q * Math.cos(a)).toFixed(1)}`); }
+      return `<polygon points="${p.join(" ")}" fill="#1f9e9a" stroke="#e0b24a" stroke-width="3"/>`;
     };
-    // every stone starts turned the wrong way
-    const rot = SOL.map((m) => {
-      if (!m) return 0;
-      const wrong = [1, 2, 3].filter((k) => turn(m, k) !== m);
-      return U.pick(wrong);
-    });
-    const minTaps = SOL.reduce((s, m, i) => {
-      if (!m) return s;
-      let k = 1;
-      while (turn(m, rot[i] + k) !== m) k++;
-      return s + k;
-    }, 0);
-    const max = minTaps + (opts.extraTurns ?? 6);
+    const G = `stroke="#e0b24a" fill="none"`;
+    const carve = [
+      (x, y) => star(x, y, 18),
+      (x, y) => `<circle cx="${x}" cy="${y}" r="16" ${G} stroke-width="3"/><circle cx="${x}" cy="${y}" r="6" fill="#9b1c1c"/>`,
+      (x, y) => `<path d="M${x + 6} ${y - 18} A18 18 0 1 0 ${x + 6} ${y + 18} A13 13 0 1 1 ${x + 6} ${y - 18}Z" fill="#e0b24a"/>`,
+      (x, y) => `<path d="M${x} ${y - 20} L${x + 14} ${y} L${x} ${y + 20} L${x - 14} ${y}Z" fill="#23397c" stroke="#e0b24a" stroke-width="3"/>`,
+      (x, y) => `<path d="M${x - 14} ${y + 20} V${y - 4} Q${x - 14} ${y - 20} ${x} ${y - 24} Q${x + 14} ${y - 20} ${x + 14} ${y - 4} V${y + 20}Z" fill="#3a1220" stroke="#e0b24a" stroke-width="3"/>`,
+      (x, y) => `<circle cx="${x}" cy="${y + 3}" r="15" fill="#9b1c1c" stroke="#e0b24a" stroke-width="2"/><path d="M${x - 7} ${y - 12} l3 -7 l4 5 l4 -5 l3 7" fill="#e0b24a"/>`,
+      (x, y) => `<path d="M${x} ${y - 18} C${x + 22} ${y - 6} ${x + 22} ${y + 10} ${x} ${y + 20} C${x - 22} ${y + 10} ${x - 22} ${y - 6} ${x} ${y - 18}Z" fill="#1f9e9a" stroke="#e0b24a" stroke-width="2"/>`,
+      (x, y) => `<rect x="${x - 15}" y="${y - 15}" width="30" height="30" transform="rotate(45 ${x} ${y})" ${G} stroke-width="3"/><rect x="${x - 15}" y="${y - 15}" width="30" height="30" ${G} stroke-width="3"/>`,
+    ];
+    const sides = [150, 250, 350, 450].map((y, i) => carve[i](45, y) + carve[i + 4](355, y)).join("");
+    const door = "M95 500 L95 215 Q95 120 200 60 Q305 120 305 215 L305 500";
+    const inner = "M120 500 L120 222 Q120 146 200 98 Q280 146 280 222 L280 500";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+      <defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4c62"/><stop offset="1" stop-color="#4f3344"/></linearGradient>
+      <radialGradient id="d" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#6a2232"/><stop offset="1" stop-color="#3a0f1c"/></radialGradient></defs>
+      <rect width="400" height="500" fill="url(#w)"/>${blots}
+      ${star(45, 55, 26)}${star(355, 55, 26)}${sides}
+      <path d="${door}Z" fill="url(#d)"/>
+      <path d="${door}" fill="none" stroke="#9c7217" stroke-width="13"/><path d="${door}" ${G} stroke-width="6"/>
+      <path d="${inner}" ${G} stroke-width="3"/>
+      <path d="M200 250 V500" ${G} stroke-width="3"/>
+      ${star(200, 172, 24)}
+      <rect x="134" y="272" width="52" height="88" rx="4" ${G} stroke-width="2.5"/><rect x="214" y="272" width="52" height="88" rx="4" ${G} stroke-width="2.5"/>
+      <rect x="134" y="384" width="52" height="96" rx="4" ${G} stroke-width="2.5"/><rect x="214" y="384" width="52" height="96" rx="4" ${G} stroke-width="2.5"/>
+      <path d="M160 300 l10 16 l-10 16 l-10 -16Z M240 300 l10 16 l-10 16 l-10 -16Z M160 416 l10 16 l-10 16 l-10 -16Z M240 416 l10 16 l-10 16 l-10 -16Z" fill="#e0b24a"/>
+      <circle cx="186" cy="372" r="7" ${G} stroke-width="3"/><circle cx="214" cy="372" r="7" ${G} stroke-width="3"/>
+    </svg>`;
+    return "data:image/svg+xml," + encodeURIComponent(svg);
+  }
+
+  function door(body, done, fail, opts = {}) {
+    const C = 4, R = 5, N = C * R;
+    const anim = (el, cls, ms) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
+    // at[cell] = the piece of the picture sitting in that cell. One long cycle: no brick starts in its place.
+    const at = Array.from({ length: N }, (_, i) => i);
+    for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * i); [at[i], at[j]] = [at[j], at[i]]; }
+    const pos = (p) => `${((p % C) / (C - 1)) * 100}% ${(Math.floor(p / C) / (R - 1)) * 100}%`;
     body.innerHTML = `
       <p class="ms-tip">${t("doorTip")}</p>
-      <div class="dr-grid">${SOL.map((m, i) => m
-        ? `<button class="dr-tile" data-i="${i}" aria-label="stone"><div class="dr-rot" style="transform:rotate(${rot[i] * 90}deg)">${draw(m)}</div></button>`
-        : `<div class="dr-panel"></div>`).join("")}</div>
-      <p class="ms-moves">${t("doorLeft", { n: max })}</p>`;
-    const moves = body.querySelector(".ms-moves"), grid = body.querySelector(".dr-grid");
-    let n = 0, over = false;
-    const solved = () => SOL.every((m, i) => !m || turn(m, rot[i]) === m);
-    body.querySelectorAll(".dr-tile").forEach((tile) => tile.addEventListener("click", async () => {
-      if (over) return;
-      const i = +tile.dataset.i;
-      rot[i]++;
+      <div class="dr-wall" style="--door:url('${doorSvg()}')">${at.map((p, i) =>
+        `<button class="dr-brick" data-i="${i}" aria-label="brick" style="background-position:${pos(p)}"></button>`).join("")}<i class="dr-light"></i></div>`;
+    const wall = body.querySelector(".dr-wall"), bricks = [...wall.querySelectorAll(".dr-brick")];
+    // the painted wall replaces the stand-in as soon as it exists
+    if (opts.art) { const im = new Image(); im.onload = () => wall.style.setProperty("--door", `url('${opts.art}')`); im.src = opts.art; }
+    let sel = -1, n = 0, over = false;
+    const ok = (i) => at[i] === i;
+    const paint = () => bricks.forEach((b, i) => {
+      b.style.backgroundPosition = pos(at[i]);
+      b.classList.toggle("ok", ok(i));
+      b.classList.toggle("sel", i === sel);
+    });
+    paint();
+
+    function swap(a, b) {
+      const ra = bricks[a].getBoundingClientRect(), rb = bricks[b].getBoundingClientRect();
+      [at[a], at[b]] = [at[b], at[a]];
+      sel = -1;
       n++;
-      tile.firstElementChild.style.transform = `rotate(${rot[i] * 90}deg)`;
-      tile.classList.toggle("ok", turn(SOL[i], rot[i]) === SOL[i]);
+      paint();
+      // each brick slides over from where it was
+      [[a, rb, ra], [b, ra, rb]].forEach(([i, from, to]) => {
+        const el = bricks[i];
+        el.style.zIndex = 2;
+        el.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(1.06)` }, { transform: "none" }],
+          { duration: 220, easing: "cubic-bezier(.3,.7,.4,1)" }).onfinish = () => { el.style.zIndex = ""; };
+      });
+      const snapped = [a, b].filter(ok);
       Sfx.play("place");
-      moves.textContent = t("doorLeft", { n: max - n });
-      moves.classList.toggle("low", max - n <= 3);
-      if (solved()) {
-        over = true;
-        await sleep(350);
-        grid.classList.add("done");
-        Sfx.play("charm");
-        await sleep(1300);
-        grid.classList.add("open");
-        Sfx.play("open");
-        await sleep(900);
-        return done(n);
+      if (snapped.length) {
+        setTimeout(() => {
+          snapped.forEach((i) => { anim(bricks[i], "snap", 500); UI.sparkle(bricks[i].getBoundingClientRect(), 6); });
+          Sfx.play("pop");
+        }, 200);
       }
-      if (n >= max) {
-        over = true;
-        await sleep(400);
-        grid.classList.add("failed");
-        Sfx.play("error");
-        await sleep(900);
-        fail();
+      if (at.every((p, i) => p === i)) finish();
+    }
+
+    async function finish() {
+      over = true;
+      await sleep(450);
+      wall.classList.add("done");
+      Sfx.play("charm");
+      UI.sparkle(wall.getBoundingClientRect(), 24);
+      await sleep(1300);
+      wall.classList.add("open");
+      Sfx.play("open");
+      await sleep(1100);
+      done(n);
+    }
+
+    // tap a brick, then another; or drag one onto the other. Bricks already in place stay put.
+    let from = -1;
+    wall.addEventListener("pointerdown", (e) => {
+      const b = e.target.closest(".dr-brick");
+      from = b && !over ? +b.dataset.i : -1;
+    });
+    wall.addEventListener("pointerup", (e) => {
+      if (over) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const b = el && el.closest(".dr-brick");
+      const to = b ? +b.dataset.i : -1, f = from;
+      from = -1;
+      if (to < 0) return;
+      const nope = (i) => { Sfx.play("error"); anim(bricks[i], "nope", 350); };
+      if (f >= 0 && f !== to) {
+        if (ok(f) || ok(to)) return nope(ok(f) ? f : to);
+        return swap(f, to);
       }
-    }));
+      if (ok(to)) { sel = -1; paint(); return nope(to); }
+      if (sel < 0) { sel = to; Sfx.play("select"); return paint(); }
+      if (sel === to) { sel = -1; return paint(); }
+      swap(sel, to);
+    });
   }
 
   const GAMES = { twins, door, guard };

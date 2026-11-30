@@ -184,7 +184,7 @@ window.GAME_CONFIG = {
   /* Story missions (js/mission.js): a mini-game after a chapter, opened by domeParts[].mission. */
   missions: {
     twins: { host: "nasrin", maxTries: 14, reward: { energy: 20, stars: 3 } }, // after the Stone Stairs; 6 pairs, 14 tries
-    door: { host: "nasrin", extraTurns: 6, reward: { energy: 25, stars: 5 } },  // after the dome; turns allowed = fewest needed + 6
+    door: { host: "nasrin", art: "assets/scenes/door/door_wall.webp", reward: { energy: 25, stars: 5 } },  // after the dome; swap the bricks, no limit
     guard: { host: "nasrin", reward: { energy: 20, stars: 3 },   // after the pool: the merge battle with a bronze guardian
              guardianHp: 12, princeHp: 6,   // its temper (how often/hard it strikes) is GUARD_PHASES in mission.js
              bg: "assets/scenes/battle/battle_bg.webp", bgFallback: "assets/scenes/tale/tale1_2.webp",

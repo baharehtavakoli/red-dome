@@ -1558,27 +1558,6 @@ html.ui-art #tale .tl-open { min-width: 220px; min-height: 54px; padding: 0 40px
 #mission.lost .ms-say p { font-style: normal; }
 html.ui-art:not([dir="rtl"]) .merge-btn { font-size: 25px; }
 
-/* ---------- mission: the wall without a door ---------- */
-#mission .dr-drum { display: grid; place-items: center; width: 64px; height: 64px; margin: 2px auto 4px; border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, #8a2a3a, #4a1220); border: 2px solid #c99a3a; font-size: 34px; transition: box-shadow .3s; }
-#mission .dr-drum.heat1 { animation: dr-shake1 .4s ease; }
-#mission .dr-drum.heat2 { animation: dr-shake2 .5s ease; box-shadow: 0 0 12px rgba(255, 190, 80, .7); }
-#mission .dr-drum.heat3 { animation: dr-shake3 .6s ease; box-shadow: 0 0 22px rgba(255, 120, 60, .95); }
-@keyframes dr-shake1 { 50% { transform: rotate(-3deg); } }
-@keyframes dr-shake2 { 25% { transform: rotate(-8deg) scale(1.05); } 75% { transform: rotate(8deg) scale(1.05); } }
-@keyframes dr-shake3 { 20% { transform: rotate(-14deg) scale(1.12); } 40% { transform: rotate(14deg) scale(1.12); } 60% { transform: rotate(-10deg) scale(1.08); } 80% { transform: rotate(8deg); } }
-#mission .dr-say { margin: 0 0 8px; min-height: 1.5em; font: 800 14px/1.5 "Nunito", "Vazirmatn", sans-serif; color: #7a1c2a; }
-#mission .dr-wall { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; max-width: 250px; margin: 0 auto 10px; padding: 7px;
-  border-radius: 10px; background: #6b4a3a; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .4); }
-#mission .dr-stone { aspect-ratio: 5 / 4; border: 0; border-radius: 5px; cursor: pointer; transition: background .3s, box-shadow .3s;
-  background: linear-gradient(180deg, #d8c3a0, #b89c74); box-shadow: inset 0 -3px 0 rgba(80, 50, 30, .35), inset 0 2px 0 rgba(255, 255, 255, .35); }
-#mission .dr-stone.hit { animation: dr-hit .3s ease; }
-@keyframes dr-hit { 50% { transform: scale(.9); } }
-#mission .dr-stone.h1 { background: linear-gradient(180deg, #a9a39a, #8a847a); }
-#mission .dr-stone.h2 { background: linear-gradient(180deg, #f3d27a, #d4a537); box-shadow: 0 0 8px rgba(255, 200, 90, .7); }
-#mission .dr-stone.h3 { background: linear-gradient(180deg, #ff9a5a, #d0432a); box-shadow: 0 0 12px rgba(255, 120, 60, .9); }
-#mission .dr-stone.door { background: radial-gradient(circle, #fff3c4, #ffd76a 60%, #c98a1a); box-shadow: 0 0 18px #ffd76a; }
-#mission .dr-stone.missed { outline: 3px dashed #ffd76a; outline-offset: -3px; animation: dr-hit .5s ease 2; }
 
 /* ---------- mission: the guardian wakes ---------- */
 #mission .gd-hud { display: flex; justify-content: space-between; align-items: center; margin: 0 4px 6px; font: 800 13px/1 "Nunito", "Vazirmatn", sans-serif; color: #7a1c2a; }
@@ -1602,23 +1581,23 @@ html.ui-art:not([dir="rtl"]) .merge-btn { font-size: 25px; }
 @keyframes gd-shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 html.ui-art #mission .gd-block { min-height: 54px; font-size: 18px; }
 
-/* ---------- mission: the wall without a door (turn the stones) ---------- */
-#mission .dr-grid { direction: ltr; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; width: min(100%, 236px); margin: 4px auto 10px; padding: 6px;
-  border-radius: 12px 12px 6px 6px; background: #4a3240; box-shadow: inset 0 2px 8px rgba(0, 0, 0, .5); }
-#mission .dr-tile, #mission .dr-panel { aspect-ratio: 1; border-radius: 4px; }
-#mission .dr-tile { position: relative; padding: 0; border: 0; cursor: pointer; background: linear-gradient(180deg, #7a6070, #5d4656);
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .3), inset 0 2px 0 rgba(255, 255, 255, .12); }
-#mission .dr-panel { background: rgba(0, 0, 0, .18); transition: background .8s, box-shadow .8s; }
-#mission .dr-rot { width: 100%; height: 100%; transition: transform .22s ease; }
-#mission .dr-rot svg { width: 100%; height: 100%; display: block; overflow: visible; }
-#mission .dr-line { fill: none; stroke: #9c7217; stroke-width: 16; stroke-linecap: round; }
-#mission .dr-core { fill: none; stroke: #e0b24a; stroke-width: 8; stroke-linecap: round; }
-#mission .dr-tile.ok .dr-core { stroke: #ffe7a8; }
-#mission .dr-tile.ok .dr-line { stroke: #d4a537; }
-#mission .dr-grid.done .dr-core { stroke: #fff4d8; filter: drop-shadow(0 0 4px #ffd76a) drop-shadow(0 0 8px #ffb84a); }
-#mission .dr-grid.done .dr-panel { background: rgba(255, 215, 106, .35); box-shadow: inset 0 0 12px rgba(255, 215, 106, .8); }
-#mission .dr-grid.open .dr-panel { background: radial-gradient(circle, #fff3c4, #ffd76a); }
-#mission .dr-grid.failed { animation: gd-shake .5s ease; filter: grayscale(.6); }
+/* ---------- mission: the wall without a door (swap the bricks until the door drawing is whole) ---------- */
+#mission .dr-wall { position: relative; direction: ltr; display: grid; grid-template-columns: repeat(4, 1fr); width: min(100%, 300px, calc((100vh - 300px) * .8));
+  margin: 4px auto 12px; border: 3px solid #4a3240; border-radius: 10px; background: #4a3240; box-shadow: 0 4px 12px rgba(40, 8, 20, .45); touch-action: none; }
+#mission .dr-brick { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 0; cursor: pointer;
+  background: var(--door) no-repeat; background-size: 400% 500%;
+  box-shadow: inset 0 0 0 1.5px rgba(30, 8, 20, .85), inset 2px 2px 0 2px rgba(255, 235, 210, .16), inset -2px -2px 0 2px rgba(0, 0, 0, .28);
+  transition: box-shadow .35s, filter .35s; -webkit-tap-highlight-color: transparent; }
+#mission .dr-brick.ok { box-shadow: none; cursor: default; }
+#mission .dr-brick.sel { z-index: 1; box-shadow: inset 0 0 0 3px #ffd76a, 0 0 10px 2px rgba(255, 215, 106, .85); }
+#mission .dr-brick.snap { animation: dr-snap .5s ease; }
+@keyframes dr-snap { 0% { filter: brightness(1.9) sepia(.6); } 100% { filter: none; } }
+#mission .dr-brick.nope { animation: bt-nope .35s ease; }
+#mission .dr-light { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1s;
+  background: radial-gradient(ellipse 34% 52% at 50% 62%, rgba(255, 244, 200, .95), rgba(255, 215, 106, .55) 55%, transparent 100%); }
+#mission .dr-wall.done { animation: dr-glow 1.3s ease-in-out; }
+@keyframes dr-glow { 50% { filter: brightness(1.3) drop-shadow(0 0 10px #ffd76a); } }
+#mission .dr-wall.open .dr-light { opacity: 1; }
 
 /* ---------- the merge battle (mission "guard"): full screen over the mission panel ---------- */
 #mission .bt { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; width: min(100%, 520px); margin: 0 auto;
