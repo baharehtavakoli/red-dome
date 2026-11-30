@@ -10,6 +10,7 @@
     play(id, opts = {}) {
       const tale = (GAME_CONFIG.tales || {})[id];
       if (!tale) return Promise.resolve();
+      if (!opts.replay) Track.ev("tale", { id });
       const wasBusy = Scene.busy;
       Scene.busy = true;
       this.open = true;
@@ -97,6 +98,24 @@
         });
         Sfx.play("whoosh");
         setTimeout(() => el.classList.add("in"), 30);
+      });
+    },
+
+    /* After a tale night: the next night's book page, locked and blurred, with what unlocks it.
+       Resolves when the player closes it. Nothing after the last night. */
+    tease(after) {
+      const ps = GAME_CONFIG.domeParts, j = ps.findIndex((p, k) => k > after && p.tale && !State.d.dome[k]);
+      const tale = j >= 0 && (GAME_CONFIG.tales || {})[ps[j].tale];
+      if (!tale) return Promise.resolve();
+      const pg = tale.pages[0], pic = Art.has(pg.img) ? pg.img : pg.fallback;
+      Track.ev("tease", { next: ps[j].tale });
+      return new Promise((resolve) => {
+        UI.modal(`
+          <div class="tease-pic"><img src="${pic}" alt="" draggable="false"><span class="tease-lock">${Art.html("assets/ui/icons/lock.webp", "🔒", "tease-lk")}</span></div>
+          <small class="tease-kicker">${t(tale.kicker)}</small>
+          <h3>${t(tale.title)}</h3>
+          <p class="muted">${t("teaseText", { part: U.esc(ps[j].name) })}</p>
+          <button class="btn gold wide" data-close>${t("teaseOk")}</button>`, { cls: "tease", onClose: resolve });
       });
     },
   };

@@ -199,6 +199,12 @@ window.GAME_CONFIG = {
     },
   },
 
+  /* Daily challenge (js/mission.js): once a day, one of the mini-games already won, for this reward. */
+  challenge: { reward: { energy: 15, stars: 2 } },
+
+  /* Play tracking (js/track.js): events are kept locally; set url to also send them to an analytics endpoint. */
+  analytics: { url: "" },
+
   /* Story missions (js/mission.js): a mini-game after a chapter, opened by domeParts[].mission. */
   missions: {
     twins: { host: "nasrin", maxTries: 14, reward: { energy: 20, stars: 3 } }, // after the Stone Stairs; 6 pairs, 14 tries

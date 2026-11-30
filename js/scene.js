@@ -375,6 +375,7 @@
       State.d.stars -= p.cost;
       State.d.dome[i] = true;
       State.saveNow();
+      Track.ev("build", { part: p.id, n: State.partsRestored() });
 
       this.busy = true;
       this.animating = i;
@@ -385,7 +386,7 @@
       await this.build(i);
       await Dialogue.play(p.story);
       await this.endCinematic();
-      if (p.tale) { this.busy = true; await Tale.play(p.tale); this.busy = false; }
+      if (p.tale) { this.busy = true; await Tale.play(p.tale); await Tale.tease(i); this.busy = false; }
       else if (p.mission) { this.busy = true; await Mission.play(p.mission); this.busy = false; }
       const gift = cfg().energy.partReward || 0;
       if (gift) {

@@ -89,6 +89,8 @@
         <div class="dbg-sub">Test one piece (opens in test mode, nothing saved):</div>
         <div class="dbg-row">${TESTS.map(([id, label]) => `<button data-dbg="test:${id}">${label}</button>`).join("")}</div>
         <div class="dbg-row"><button data-dbg="domeNext">Restore next part</button><button data-dbg="domeReset">Un-restore dome</button><button data-dbg="regen">Fast regen</button></div>
+        <div class="dbg-sub">Play log: ${U.esc(window.Track ? Track.summary() : "")}</div>
+        <div class="dbg-row"><button data-dbg="copylog">Copy log</button><button data-dbg="clearlog">Clear log</button><button data-dbg="chreset">Challenge again</button></div>
         <div class="dbg-sub">Spawn item (tap):</div>
         ${spawn}`;
     },
@@ -112,6 +114,11 @@
         case "clear": Board.clearItems(); break;
         case "domeNext": this.toggle(false); Scene.restoreNextFree(); break;
         case "domeReset": Scene.unrestoreAll(); break;
+        case "copylog":
+          try { navigator.clipboard.writeText(JSON.stringify(Track.log())); UI.toast("Play log copied"); } catch (e) { UI.toast("Copy failed"); }
+          break;
+        case "clearlog": Track.clear(); this.build(); break;
+        case "chreset": d.challenge = {}; Mission.refresh(); break;
         case "regen":
           GAME_CONFIG.energy.regenSeconds = GAME_CONFIG.energy.regenSeconds === 2 ? 120 : 2;
           UI.toast(`Energy regen: 1 per ${GAME_CONFIG.energy.regenSeconds}s (this session only)`);

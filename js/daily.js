@@ -90,6 +90,7 @@
       const day = this.nextDay(), r = days()[day - 1] || {};
       const rect = btn.getBoundingClientRect();
       State.d.daily = { last: today(), streak: day };
+      Track.ev("daily_gift", { day });
       if (r.energy) State.addEnergy(r.energy);
       if (r.stars) State.d.stars += r.stars;
       let itemNote = "";

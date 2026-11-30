@@ -322,6 +322,7 @@
       const cost = g.energyCost ?? 1;
       State.tickEnergy();
       if (State.d.energy < cost) {
+        Track.ev("no_energy");
         this.fx(i, "shake");
         Sfx.play("error");
         UI.openEnergy(true);

@@ -1035,6 +1035,11 @@
 
   const GAMES = { twins, door, guard, fire };
 
+  const CHALLENGE_ICON = "assets/ui/icons/challenge.webp";
+  const CHALLENGE_REWARD = () => (GAME_CONFIG.challenge || {}).reward || { energy: 15, stars: 2 };
+  const giftHtml = (r) => [r.energy ? `<span>${Art.html("assets/ui/icons/energy.webp", "⚡", "ms-gic")}+${r.energy}</span>` : "",
+    r.stars ? `<span>${Art.html("assets/ui/icons/star.webp", "⭐", "ms-gic")}+${r.stars}</span>` : ""].filter(Boolean).join("");
+
   const Mission = {
     open: false,
 
@@ -1063,17 +1068,48 @@
         .concat(Object.values(g.tools || {}), ...Object.values(g.poses || {}).map((o) => Object.values(o)), Object.values(g.fx || {}))
         .filter(Boolean), () => {});
       Art.probe(["assets/ui/icons/story.webp"], () => { btn.firstElementChild.outerHTML = Art.html("assets/ui/icons/story.webp", "📜", "gift-ic"); });
+      // the daily challenge: once a day, one of the mini-games already won, for a small reward
+      const cb = document.createElement("button");
+      cb.id = "challenge-btn";
+      cb.className = "gift-btn challenge-btn";
+      cb.setAttribute("aria-label", "Daily challenge");
+      cb.innerHTML = `${Art.html(CHALLENGE_ICON, "🏆", "gift-ic")}<span class="badge">!</span>`;
+      cb.addEventListener("click", () => {
+        const id = this.challengeGame();
+        if (id && this.challengeReady() && !Scene.busy && !Scene.boardOpen()) this.play(id, { challenge: true });
+      });
+      document.getElementById("scene-screen").appendChild(cb);
+      this.cbtn = cb;
+      Art.probe([CHALLENGE_ICON], () => { cb.firstElementChild.outerHTML = Art.html(CHALLENGE_ICON, "🏆", "gift-ic"); });
       this.refresh();
     },
 
     refresh() {
-      if (this.btn) this.btn.classList.toggle("show", !!this.pending() && !this.open);
+      const pend = !!this.pending() && !this.open;
+      if (this.btn) this.btn.classList.toggle("show", pend);
+      if (this.cbtn) {
+        this.cbtn.classList.toggle("show", this.challengeReady() && !this.open);
+        this.cbtn.classList.toggle("low", pend); // sits under the story-mission button when that one shows
+      }
     },
 
-    /* Resolves when the overlay closes (finished or put off for later). */
-    play(id) {
-      const game = GAMES[id], m = cfg()[id] || {};
-      if (!game || (State.d.missions || {})[id] === "done") return Promise.resolve();
+    /* Today's challenge: the won mini-games take turns, one per calendar day. */
+    challengeGame() {
+      const won = Object.keys(GAMES).filter((id) => (State.d.missions || {})[id] === "done");
+      if (!won.length) return null;
+      const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+      return won[day % won.length];
+    },
+    challengeReady() {
+      const c = State.d.challenge || {};
+      return !!this.challengeGame() && c.day !== new Date().toDateString();
+    },
+
+    /* Resolves when the overlay closes (finished or put off for later).
+       opts.challenge: today's challenge, a replay of a won mini-game with its own reward. */
+    play(id, opts = {}) {
+      const game = GAMES[id], m = cfg()[id] || {}, ch = !!opts.challenge;
+      if (!game || (!ch && (State.d.missions || {})[id] === "done")) return Promise.resolve();
       const wasBusy = Scene.busy;
       Scene.busy = true;
       this.open = true;
@@ -1090,10 +1126,10 @@
         // 1. the tale sets up the mission
         el.innerHTML = `
           <div class="ms-panel">
-            <small class="ms-kicker">${t("missionKicker")}</small>
+            <small class="ms-kicker">${t(ch ? "challengeKicker" : "missionKicker")}</small>
             <h3>${t(id + "Title")}</h3>
             <div class="ms-say">${face}<p>${t(id + "Intro")}</p></div>
-            <div class="ms-body"></div>
+            <div class="ms-body">${ch ? `<p class="ms-moves">${t("challengeReward")}</p><div class="ms-gift">${giftHtml(CHALLENGE_REWARD())}</div>` : ""}</div>
             <div class="ms-actions">
               <button class="btn gold wide" data-go>${t("missionStart")}</button>
               <button class="btn ghost wide" data-later>${t("missionLater")}</button>
@@ -1105,6 +1141,7 @@
         el.querySelector("[data-later]").addEventListener("click", close);
         const start = () => {
           Sfx.play("click");
+          Track.ev("game_start", { id, ch });
           el.classList.remove("lost");
           el.classList.add("playing");
           el.querySelector("h3").textContent = t(id + "Title");
@@ -1132,12 +1169,13 @@
           el.appendChild(box);
           setTimeout(() => box.classList.add("in"), 20);
           box.querySelector("[data-stay]").addEventListener("click", () => { Sfx.play("click"); box.remove(); });
-          box.querySelector("[data-out]").addEventListener("click", () => { box.remove(); if (before) before(); close(); });
+          box.querySelector("[data-out]").addEventListener("click", () => { box.remove(); Track.ev("game_leave", { id, ch }); if (before) before(); close(); });
         };
         const dropX = () => { const x = el.querySelector(".ms-panel > .ms-x"); if (x) x.remove(); };
         // out of tries: no reward, play it again (now or later)
         const lost = () => {
           dropX();
+          Track.ev("game_lose", { id, ch });
           Sfx.play("error");
           el.classList.remove("playing");
           el.classList.add("lost");
@@ -1153,19 +1191,21 @@
         el.querySelector("[data-go]").addEventListener("click", start);
         function won(moves) {
           dropX();
-          // 3. done: reward and the tale goes on
-          State.d.missions[id] = "done";
-          const r = m.reward || {};
+          Track.ev("game_win", { id, ch, moves });
+          // 3. done: reward and the tale goes on (a challenge only marks today as done)
+          if (ch) State.d.challenge = { day: new Date().toDateString() };
+          else State.d.missions[id] = "done";
+          const r = ch ? CHALLENGE_REWARD() : m.reward || {};
           if (r.energy) State.addEnergy(r.energy);
           if (r.stars) State.d.stars += r.stars;
           State.save();
           UI.updateTop(true);
           Sfx.play("fanfare");
-          const gift = [r.energy ? `<span>${Art.html("assets/ui/icons/energy.webp", "⚡", "ms-gic")}+${r.energy}</span>` : "", r.stars ? `<span>${Art.html("assets/ui/icons/star.webp", "⭐", "ms-gic")}+${r.stars}</span>` : ""].filter(Boolean).join("");
+          const gift = giftHtml(r);
           el.classList.remove("playing");
           el.classList.add("won");
-          el.querySelector("h3").textContent = t(id + "WinTitle");
-          el.querySelector(".ms-say p").textContent = t(id + "Win");
+          el.querySelector("h3").textContent = t(ch ? "challengeWinTitle" : id + "WinTitle");
+          el.querySelector(".ms-say p").textContent = t(ch ? "challengeWin" : id + "Win");
           const res = t(id + "Result", { n: moves });
           el.querySelector(".ms-body").innerHTML = `<p class="ms-moves">${res !== id + "Result" ? res : t("twinsMoves", { n: moves })}</p><div class="ms-gift">${gift}</div>`;
           el.querySelector(".ms-actions").innerHTML = `<button class="btn gold wide" data-collect>${t("missionCollect")}</button>`;

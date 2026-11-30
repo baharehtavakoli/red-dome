@@ -16,6 +16,7 @@
     Tutorial.init();
     Daily.init();
     Mission.init();
+    Track.init(test);
 
     Board.render();
     Orders.render();
