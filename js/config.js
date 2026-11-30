@@ -113,10 +113,10 @@ window.GAME_CONFIG = {
     { id: "tiles", layer: 6, name: "Tilework", cost: 52, story: "tiles", emoji: "💠",
       box: { x: 0, y: 5, w: 360, h: 502 }, focus: { x: 30, y: 250, w: 300, h: 200 }, button: { x: 270, y: 360 },
       ruined: "assets/scenes/parts/tiles_ruined.webp?v=3", restored: "assets/scenes/parts/tiles_restored.webp?v=3" },
-    { id: "towers", layer: 7, name: "Towers", cost: 64, story: "towers", emoji: "🗼",
+    { id: "towers", layer: 7, name: "Towers", cost: 64, story: "towers", tale: "tale4", mission: "fire", emoji: "🗼",
       box: { x: 0, y: 0, w: 360, h: 513 }, focus: { x: 20, y: 150, w: 320, h: 150 }, button: { x: 62, y: 210 },
       ruined: "assets/scenes/parts/towers_ruined.webp?v=3", restored: "assets/scenes/parts/towers_restored.webp?v=3" },
-    { id: "garden", layer: 9, name: "Garden", cost: 80, story: "garden", emoji: "🌳",
+    { id: "garden", layer: 9, name: "Garden", cost: 80, story: "garden", tale: "tale5", emoji: "🌳",
       box: { x: 0, y: 15, w: 360, h: 443 }, focus: { x: 0, y: 280, w: 360, h: 220 }, button: { x: 84, y: 430 },
       ruined: "assets/scenes/parts/garden_ruined.webp?v=3", restored: "assets/scenes/parts/garden_restored.webp?v=3" },
   ],
@@ -179,11 +179,35 @@ window.GAME_CONFIG = {
         { key: "tale3p3", img: "assets/scenes/tale/tale3_3.webp", fallback: "assets/scenes/tale/tale1_3.webp" },
       ],
     },
+    // night 4, after the towers: the princess's doubt, the fire that blackened her heart; then the fire giant
+    tale4: {
+      host: "nasrin", kicker: "taleKicker4", title: "tale4Title", mission: "fire",
+      pages: [
+        { key: "tale4p1", img: "assets/scenes/tale/tale4_1.webp", fallback: "assets/scenes/tale/tale1_1.webp" },
+        { key: "tale4p2", img: "assets/scenes/tale/tale4_2.webp", fallback: "assets/scenes/tale/tale1_2.webp" },
+        { key: "tale4p3", img: "assets/scenes/tale/tale4_3.webp", fallback: "assets/scenes/tale/tale1_4.webp" },
+      ],
+    },
+    // night 5, after the garden: the ending, the wedding and the red planet
+    tale5: {
+      host: "nasrin", kicker: "taleKicker5", title: "tale5Title",
+      pages: [
+        { key: "tale5p1", img: "assets/scenes/tale/tale5_1.webp", fallback: "assets/scenes/tale/tale1_3b.webp" },
+        { key: "tale5p2", img: "assets/scenes/tale/tale5_2.webp", fallback: "assets/scenes/tale/tale1_1.webp" },
+        { key: "tale5p3", img: "assets/scenes/tale/tale5_3.webp", fallback: "assets/scenes/intro/intro_sky.webp" },
+      ],
+    },
   },
 
   /* Story missions (js/mission.js): a mini-game after a chapter, opened by domeParts[].mission. */
   missions: {
     twins: { host: "nasrin", maxTries: 14, reward: { energy: 20, stars: 3 } }, // after the Stone Stairs; 6 pairs, 14 tries
+    // after the towers: the fire giant, a real-time fight with sword and shield buttons and water potions
+    fire: { host: "nasrin", reward: { energy: 30, stars: 6 }, giantHp: 36, princeHp: 6,   // its temper is FIRE_PHASES in mission.js
+            bg: "assets/scenes/battle/fire_bg.webp", potion: "assets/scenes/battle/potion_water.webp",
+            // until these exist the bronze guardian stands in, tinted red (see ART_BRIEF_NIGHTS_4_5.md)
+            poses: { idle: "assets/scenes/battle/firegiant_idle.webp", windup: "assets/scenes/battle/firegiant_windup.webp",
+                     strike: "assets/scenes/battle/firegiant_strike.webp", fallen: "assets/scenes/battle/firegiant_fallen.webp" } },
     door: { host: "nasrin", art: "assets/scenes/door/door_wall.webp", reward: { energy: 25, stars: 5 } },  // after the dome; swap the bricks, no limit
     guard: { host: "nasrin", reward: { energy: 20, stars: 3 },   // after the pool: the merge battle with a bronze guardian
              guardianHp: 12, princeHp: 6,   // its temper (how often/hard it strikes) is GUARD_PHASES in mission.js

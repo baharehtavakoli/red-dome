@@ -9,8 +9,8 @@
    so the real game progress on that device stays exactly as it was. */
 (function () {
   const TESTS = [
-    ["guard", "⚔️ Battle"], ["twins", "🃏 Twins"], ["door", "🚪 Door"],
-    ["tale1", "📖 Tale 1"], ["tale2", "📖 Tale 2"], ["tale3", "📖 Tale 3"], ["onboard", "🎬 Opening"],
+    ["guard", "⚔️ Battle"], ["twins", "🃏 Twins"], ["door", "🚪 Door"], ["fire", "🔥 Fire"],
+    ["tale1", "📖 Tale 1"], ["tale2", "📖 Tale 2"], ["tale3", "📖 Tale 3"], ["tale4", "📖 Tale 4"], ["tale5", "📖 Tale 5"], ["onboard", "🎬 Opening"],
   ];
 
   const Debug = {

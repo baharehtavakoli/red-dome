@@ -1860,3 +1860,50 @@ html.ui-art #mission .bt-bar.g span { background: linear-gradient(180deg, #ffe9a
 #tale .tl-cover-text { width: 100%; }
 #tale .tl-cover-text > * { max-width: 520px; margin-left: auto; margin-right: auto; }
 #tale .tl-cover-text .tl-open { margin-left: auto; margin-right: auto; }
+
+/* ---------- the fire giant (mission "fire"): the arena on top, two big buttons and the potion slots below ---------- */
+#mission .bt.fire .bt-stage { flex: 1 1 auto; }
+#mission .bt.fire.stand-in .bt-guardian:not(.fallen) { filter: sepia(1) saturate(4) hue-rotate(-22deg) brightness(1.08) drop-shadow(0 0 16px rgba(255, 110, 20, .95)); }
+#mission .bt.fire .bt-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply;
+  background: radial-gradient(ellipse at 30% 70%, rgba(255, 110, 30, .28), transparent 60%), linear-gradient(180deg, rgba(120, 20, 10, .25), rgba(60, 10, 5, .1)); }
+#mission .fg-pad { position: relative; z-index: 1; flex: none; padding: 8px 14px max(14px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #3a0e18, #1e0610); border-top: 2px solid #c99a3a; }
+#mission .fg-tip { margin: 0 0 8px; text-align: center; font: 700 13px/1.5 "Nunito", "Vazirmatn", sans-serif; color: #f7ecd5; }
+html[dir="rtl"] #mission .fg-tip { font-family: "Vazirmatn", sans-serif; line-height: 1.8; }
+#mission .fg-row { direction: ltr; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 20px; }
+#mission .fg-btn { position: relative; flex: none; width: 104px; height: 104px; padding: 0; border: 0; border-radius: 26px; cursor: pointer;
+  touch-action: none; -webkit-tap-highlight-color: transparent; display: grid; place-items: center;
+  background: url("../assets/ui/slot_clay.webp") center / 100% 100% no-repeat, #b8572e; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .5)); transition: transform .08s; }
+#mission .fg-btn.shield { background-image: url("../assets/ui/slot_gold.webp"); background-color: #d4a537; }
+#mission .fg-btn .fg-ic { display: grid; place-items: center; width: 66%; height: 66%; font-size: 44px; font-style: normal; pointer-events: none; }
+#mission .fg-btn .fg-ic img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); transition: filter .3s; }
+#mission .fg-btn small { position: absolute; bottom: -20px; left: 0; right: 0; text-align: center; font: 800 12px/1 "Nunito", "Vazirmatn", sans-serif; color: #ffd76a; pointer-events: none; }
+#mission .fg-btn:active, #mission .fg-btn.press { transform: scale(.92); }
+#mission .fg-btn.up { filter: drop-shadow(0 0 12px #c8f0ff) drop-shadow(0 4px 4px rgba(0, 0, 0, .5)); }
+#mission .fg-btn.target { animation: fg-call .8s ease-in-out infinite alternate; }
+#mission .fg-btn.over { transform: scale(1.08); filter: drop-shadow(0 0 14px #ffd76a); }
+@keyframes fg-call { to { filter: drop-shadow(0 0 12px #ffd76a) drop-shadow(0 4px 4px rgba(0, 0, 0, .5)); } }
+#mission .fg-btn.water .fg-ic img, #mission .fg-btn.water .fg-ic span { filter: hue-rotate(160deg) saturate(1.4) drop-shadow(0 0 6px #5fd2ff) drop-shadow(0 0 12px #2aa8ff); }
+#mission .fg-btn.mist .fg-ic img { filter: brightness(1.15) drop-shadow(0 0 8px #e8fbff) drop-shadow(0 0 14px #bde8ff); }
+#mission .fg-btn.charge { animation: ms-pop .5s ease; }
+#mission .fg-drops { position: absolute; top: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 3px; pointer-events: none; }
+#mission .fg-drops i { width: 9px; height: 12px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 40% 35%, #eaffff, #3cb8ff 60%, #1a6fd0); box-shadow: 0 0 4px #5fd2ff; }
+#mission .fg-pots { display: flex; gap: 10px; }
+#mission .fg-pot { width: 62px; height: 62px; padding: 0; border-radius: 16px; border: 2px dashed rgba(224, 178, 74, .45); background: rgba(255, 215, 106, .06);
+  display: grid; place-items: center; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#mission .fg-pot.full { border: 2px solid #e0b24a; background: url("../assets/ui/slot_turquoise.webp") center / 100% 100% no-repeat, #1f9e9a; animation: fg-bob 1.6s ease-in-out infinite; }
+#mission .fg-pot img, #mission .fg-pot .fg-emoji { width: 78%; height: 78%; object-fit: contain; font-size: 36px; line-height: 1; display: grid; place-items: center; pointer-events: none; }
+#mission .fg-pot.sel { box-shadow: 0 0 0 3px #ffd76a, 0 0 14px #ffd76a; }
+#mission .fg-pot.lift { position: relative; z-index: 3; animation: none; }
+#mission .fg-pot.lift > * { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .6)); }
+#mission .fg-pot.pop { animation: ms-pop .5s ease; }
+#mission .fg-pot.call { animation: fg-call2 .3s ease 3; }
+@keyframes fg-bob { 50% { transform: translateY(-3px); } }
+@keyframes fg-call2 { 50% { transform: scale(1.15); } }
+#mission .bt-num.weak { color: #ffd0a0; }
+#mission .bt-num.water { color: #a8e8ff; font-family: "Nunito", "Vazirmatn", sans-serif; -webkit-text-stroke-width: 5px; }
+#mission .bt-slash.water { filter: hue-rotate(170deg) saturate(1.6) drop-shadow(0 0 14px #5fd2ff); }
+#mission .bt-boom.water { background: radial-gradient(circle, #fff 0 16%, #c8f4ff 30%, rgba(60, 170, 255, .6) 46%, transparent 66%); }
+#mission .bt-spark.ember { width: 7px; height: 7px; margin: -3px; border-radius: 50%; background: radial-gradient(circle, #fff6c0, #ff8a1e 60%, #c0300a); box-shadow: 0 0 6px #ff8a1e; }
+#mission .bt-spark.drop { width: 7px; height: 9px; margin: -4px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #f0ffff, #4cc0ff 60%, #1a6fd0); box-shadow: 0 0 5px #5fd2ff; }
+#mission .bt.fire .bt-shield.mist img { filter: brightness(1.2) drop-shadow(0 0 10px #e8fbff); }

@@ -499,6 +499,378 @@
     hud();
   }
 
+  /* ---------- The fire giant (night 4): a real-time fight with two buttons ----------
+     Sword (bottom right) strikes at once; shield (bottom left) raises the shield for a moment.
+     The giant attacks on its own, whenever it likes: it raises a burning fist (its wind-up pose is the only tell),
+     then smashes. A plain sword barely hurts fire. Water potions appear in two slots between the buttons;
+     drag one (or tap it, then a button) onto the sword for a water sword (a few strong hits), or onto the shield
+     for a mist shield (the next blow is stopped whatever the timing, and the mist burns the giant).
+     As it weakens it attacks sooner and faster, and at the end it hits harder.
+     Art: config.js -> missions.fire; until the giant's own art exists the bronze guardian stands in, tinted red. */
+  const FIRE_PHASES = [
+    { hp: 1, wait: [2300, 3700], tell: 760, dmg: 1 },
+    { hp: 0.66, wait: [1800, 3100], tell: 640, dmg: 1 },
+    { hp: 0.33, wait: [1300, 2500], tell: 520, dmg: 2, angry: true },
+  ];
+
+  function fire(body, done, fail, opts = {}) {
+    const gMax = opts.giantHp || 24, pMax = opts.princeHp || 6, PH = opts.phases || FIRE_PHASES;
+    const G = GAME_CONFIG.missions.guard || {}; // the prince, his poses and the tool icons come from the first battle
+    const has = (p) => (p && Art.has(p) ? p : null);
+    const pick = (paths) => paths.find((p) => has(p)) || paths.filter(Boolean).pop();
+    const PP = (G.poses && G.poses.prince) || {}, GP = (G.poses && G.poses.guardian) || {}, FP = opts.poses || {};
+    const standIn = !has(FP.idle);
+    const art = {
+      bg: pick([opts.bg, G.bg, G.bgFallback]),
+      giant: has(FP.idle) || pick([GP.idle, G.guardianArt, G.guardianFallback]),
+      prince: has(PP.idle) || pick([G.princeArt, G.princeFallback]),
+      slash: has(G.fx && G.fx.slash),
+    };
+    const poseSrc = { prince: (n) => has(PP[n]) || art.prince, giant: (n) => has(FP[n]) || (standIn && has(GP[n])) || art.giant };
+    const toolIcon = (k) => { const p = G.tools && G.tools[k]; return has(p) ? `<img src="${p}" alt="" draggable="false">` : `<span>${TOOLS[k].emoji}</span>`; };
+    const potionIcon = has(opts.potion) ? `<img src="${opts.potion}" alt="" draggable="false">` : `<span class="fg-emoji">🧪</span>`;
+
+    const mission = body.closest("#mission");
+    const layer = document.createElement("div");
+    layer.className = "bt fire" + (standIn ? " stand-in" : "");
+    layer.innerHTML = `
+      <div class="bt-stage" style="background-image:url('${art.bg}')">
+        <div class="bt-top">
+          <button class="bt-later ms-x" aria-label="${U.esc(t("leaveTitle"))}"></button>
+          <div class="bt-title">${t("fireTitle")}</div>
+        </div>
+        <div class="bt-bars">
+          <div class="bt-bar g"><b>${U.esc(t("fireName"))}</b><i><span></span></i></div>
+          <div class="bt-bar p"><b>${U.esc(t("princeName"))}</b><i><span></span></i></div>
+        </div>
+        <div class="bt-fighters">
+          <div class="bt-guardian"><img src="${art.giant}" alt="" draggable="false"></div>
+          <div class="bt-prince"><img src="${art.prince}" alt="" draggable="false"><div class="bt-shield mist">${toolIcon("shield")}<b></b></div></div>
+        </div>
+        <div class="bt-fx"></div>
+      </div>
+      <div class="fg-pad">
+        <p class="fg-tip">${t("fireTip")}</p>
+        <div class="fg-row">
+          <button class="fg-btn shield" data-b="shield" aria-label="${U.esc(t("tool_shield"))}"><i class="fg-ic">${toolIcon("shield")}</i><small>${t("tool_shield")}</small></button>
+          <div class="fg-pots"><button class="fg-pot" data-p="0" aria-label="potion"></button><button class="fg-pot" data-p="1" aria-label="potion"></button></div>
+          <button class="fg-btn sword" data-b="sword" aria-label="${U.esc(t("tool_sword"))}"><i class="fg-ic">${toolIcon("sword")}</i><span class="fg-drops"></span><small>${t("tool_sword")}</small></button>
+        </div>
+      </div>`;
+    mission.appendChild(layer);
+    setTimeout(() => layer.classList.add("in"), 30);
+    layer.querySelector(".bt-later").addEventListener("click", () => mission.askLeave && mission.askLeave(() => { over = true; layer.remove(); }));
+
+    const $ = (s) => layer.querySelector(s);
+    const fxEl = $(".bt-fx"), gEl = $(".bt-guardian"), pEl = $(".bt-prince");
+    const swordBtn = $(".fg-btn.sword"), shieldBtn = $(".fg-btn.shield"), potEls = [...layer.querySelectorAll(".fg-pot")];
+    let gHp = gMax, pHp = pMax, over = false, angry = false, hits = 0, warned = false;
+    let attacking = false, queuedAttack = false, gBusy = false, blockUntil = 0, shieldReady = 0, water = 0, mist = false;
+    const pots = [false, false];
+    let potSel = -1;
+    const now = () => performance.now();
+    const phase = () => { let ph = PH[0]; PH.forEach((x) => { if (gHp / gMax <= x.hp) ph = x; }); return ph; };
+    // the fight holds still while the "leave the game?" question is open
+    const paused = () => !!mission.querySelector(".ms-ask");
+    const wait = async (ms) => { let t0 = 0; while (t0 < ms && !over) { await sleep(40); if (!paused()) t0 += 40; } };
+
+    /* ---- motion and effects (as in the first battle) ---- */
+    const pose = (el, who, name) => {
+      const img = el.querySelector("img"), src = poseSrc[who](name);
+      if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+      const k = who === "prince" && src !== art.prince && G.poseScale && G.poseScale.prince && G.poseScale.prince[name];
+      img.style.transformOrigin = "50% 100%";
+      img.style.scale = k ? String(k) : "";
+    };
+    const go = (el, x, ms, extra = "", easing = "cubic-bezier(.2,.8,.2,1)") => {
+      const from = el._t || "translateX(0px)", to = `translateX(${x}px) ${extra}`;
+      if (el._a) el._a.cancel();
+      el._t = to;
+      el._a = el.animate([{ transform: from }, { transform: to }], { duration: ms, easing, fill: "forwards" });
+      return sleep(ms);
+    };
+    const still = (el) => { if (el._a) el._a.cancel(); el._a = null; el._t = null; };
+    const dist = () => (pEl.offsetLeft + pEl.offsetWidth / 2) - (gEl.offsetLeft + gEl.offsetWidth / 2);
+    const spot = (el, fx, fy) => { const r = el.getBoundingClientRect(), s = fxEl.getBoundingClientRect(); return { x: r.left - s.left + r.width * fx, y: r.top - s.top + r.height * fy }; };
+    const put = (cls, at, html = "", ms = 900, style = "") => {
+      const d = document.createElement("div");
+      d.className = cls; d.innerHTML = html; d.style.cssText = `left:${at.x}px;top:${at.y}px;${style}`;
+      fxEl.appendChild(d); setTimeout(() => d.remove(), ms); return d;
+    };
+    const flash = (el, ms) => { const img = el.querySelector("img"); img.classList.add("whiteout"); setTimeout(() => img.classList.remove("whiteout"), ms); };
+    const num = (at, text, cls, lv = 2) => put("bt-num " + cls, at, U.esc(text), 1100, `--fs:${26 + lv * 6}px`);
+    const boom = (at, lv, cls = "") => put("bt-boom " + cls, at, "", 400, `--s:${70 + lv * 26}px`);
+    const burst = (at, n, kind = "", up = false) => {
+      for (let i = 0; i < n; i++) {
+        const a = up ? -Math.PI / 2 + (Math.random() - 0.5) * 1.6 : Math.random() * Math.PI * 2, r = 40 + Math.random() * (up ? 90 : 70);
+        put("bt-spark " + kind, at, kind ? "" : Math.random() < 0.5 ? "✦" : "✧", 800,
+          `--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r + (up ? 0 : 14)}px;--rot:${Math.round(Math.random() * 540 - 270)}deg;animation-delay:${Math.random() * 60}ms`);
+      }
+    };
+    const SLASH_SVG = `<svg viewBox="0 0 200 200"><defs><linearGradient id="fg-sg" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffd76a" stop-opacity="0"/><stop offset=".45" stop-color="#ffd76a"/><stop offset="1" stop-color="#fffbe8"/></linearGradient></defs>
+      <path d="M14 182 Q34 40 190 18 Q74 64 14 182Z" fill="url(#fg-sg)"/>
+      <path d="M42 150 Q74 62 172 32" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".95"/></svg>`;
+    const slash = (at, lv, flip, wet) => put("bt-slash" + (flip ? " flip" : "") + (lv >= 3 ? " big" : "") + (wet ? " water" : ""), at,
+      art.slash ? `<img src="${art.slash}" alt="">` : SLASH_SVG, 420, `--s:${110 + lv * 34}px`);
+    const anim = (el, cls, ms) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
+
+    const hud = () => {
+      $(".bt-bar.g span").style.width = `${(Math.max(0, gHp) / gMax) * 100}%`;
+      $(".bt-bar.p span").style.width = `${(Math.max(0, pHp) / pMax) * 100}%`;
+      $(".bt-shield").classList.toggle("on", mist);
+      shieldBtn.classList.toggle("mist", mist);
+      swordBtn.classList.toggle("water", water > 0);
+      swordBtn.querySelector(".fg-drops").innerHTML = "<i></i>".repeat(water);
+    };
+    const renderPots = () => potEls.forEach((el, i) => {
+      el.classList.toggle("full", pots[i]);
+      el.classList.toggle("sel", i === potSel);
+      el.innerHTML = pots[i] ? potionIcon : "";
+    });
+    // the buttons a picked potion can go on light up
+    const markTargets = (on) => [swordBtn, shieldBtn].forEach((b) => b.classList.toggle("target", on));
+
+    /* ---- the prince: a quick dash and slash; a tap while he is still swinging goes next ---- */
+    async function attack() {
+      if (over) return;
+      if (attacking) { queuedAttack = true; return; }
+      attacking = true;
+      const wet = water > 0, v = wet ? 4 : 1;
+      if (wet) water--;
+      hud();
+      pose(pEl, "prince", "ready");
+      await go(pEl, 14, 80, "scale(.96) rotate(3deg)", "ease-out");
+      pose(pEl, "prince", "attack");
+      pEl.classList.add("front");
+      await go(pEl, -(dist() - gEl.offsetWidth * 0.48), 120, "rotate(-4deg)", "cubic-bezier(.6,0,.9,.5)");
+      if (over) return;
+      const at = spot(gEl, 0.5 + (Math.random() - 0.5) * 0.12, 0.45);
+      slash(at, wet ? 3 : 1, Math.random() < 0.5, wet);
+      if (wet) {
+        Sfx.play("clang"); boom(at, 3, "water"); burst(at, 12, "drop"); flash(gEl, 110); anim(layer, "shake", 300);
+      } else {
+        Sfx.play("place"); burst(at, 7, "ember");
+      }
+      gHp -= v;
+      hits++;
+      num(at, `-${v}`, wet ? "dmg" : "weak", wet ? 3 : 1);
+      hud();
+      // the first plain hit tells the player why the fire hardly cares
+      if (!wet && !warned) {
+        warned = true;
+        setTimeout(() => { if (!over) num(spot(gEl, 0.5, 0.16), t("fireWeak"), "magic", 1); }, 240);
+        potEls.forEach((p) => p.classList.contains("full") && anim(p, "call", 900));
+      }
+      await sleep(wet ? 100 : 50);
+      if (!gBusy) go(gEl, wet ? -26 : -6, 120, "rotate(-3deg)", "ease-out").then(() => { if (!over && !gBusy) go(gEl, 0, 260, "", "ease-in-out"); });
+      if (gHp <= 0) { attacking = false; return win(); }
+      await sleep(60);
+      pose(pEl, "prince", now() < blockUntil ? "block" : "idle");
+      await go(pEl, 0, 180, "", "ease-in-out");
+      pEl.classList.remove("front");
+      attacking = false;
+      if (queuedAttack && !over) { queuedAttack = false; attack(); }
+    }
+
+    /* ---- the shield is up for a short moment, then needs a breath before it can rise again ---- */
+    function block() {
+      if (over) return;
+      const t0 = now();
+      if (t0 < shieldReady) { setTimeout(block, shieldReady - t0); return; } // a tap too early still counts, a moment later
+      // up long enough to cover the smash when raised as soon as the giant rears up
+      blockUntil = t0 + 820;
+      shieldReady = t0 + 1150;
+      Sfx.play("select");
+      anim(shieldBtn, "press", 200);
+      shieldBtn.classList.add("up");
+      if (!attacking) pose(pEl, "prince", "block");
+      setTimeout(() => { shieldBtn.classList.remove("up"); if (!over && !attacking && !gBusy) pose(pEl, "prince", "idle"); }, 820);
+    }
+
+    /* ---- the giant: waits, rears up (its only tell), smashes ---- */
+    async function strike(ph) {
+      gBusy = true;
+      gEl.classList.add("striking");
+      pose(gEl, "giant", "windup");
+      Sfx.play("drum");
+      go(gEl, -18, 160, "scale(1.06) rotate(-5deg)", "ease-out");
+      await wait(ph.tell);
+      if (over) return;
+      pose(gEl, "giant", "strike");
+      gEl.classList.add("front");
+      const reach = dist() - pEl.offsetWidth * 0.78;
+      await go(gEl, reach, 130, "rotate(4deg)", "cubic-bezier(.6,0,.9,.5)");
+      if (over) return;
+      const at = spot(pEl, 0.4, 0.5);
+      anim(layer, "shake", 350);
+      if (mist || now() < blockUntil) {
+        Sfx.play("clang");
+        pose(pEl, "prince", "block");
+        boom(at, 2, "block");
+        burst(at, 12);
+        if (mist) {
+          mist = false;
+          gHp -= 2;
+          const g = spot(gEl, 0.5, 0.4);
+          boom(g, 2, "water"); burst(g, 10, "drop");
+          num(g, "-2", "dmg", 2);
+          num(spot(pEl, 0.4, 0.22), t("fireMistHit"), "block", 1);
+        } else {
+          num(spot(pEl, 0.4, 0.22), t("guardBlocked"), "block", 1);
+        }
+        hud();
+        await sleep(110);
+        await go(gEl, reach * 0.55, 170, "rotate(-3deg)", "ease-out");
+      } else {
+        pHp -= ph.dmg;
+        Sfx.play("error");
+        pose(pEl, "prince", "hurt");
+        boom(at, 3, "hurt");
+        flash(pEl, 120);
+        burst(at, 9, "ember");
+        anim(layer, "flash", 500);
+        num(at, `-${ph.dmg}`, "hurt", 3);
+        hud();
+        await sleep(130); // hit-stop
+        go(pEl, 34, 160, "rotate(6deg)", "ease-out").then(() => { if (!over && !attacking) go(pEl, 0, 340, "", "ease-in-out"); });
+        await sleep(160);
+      }
+      await sleep(140);
+      if (gHp <= 0) return win();
+      pose(gEl, "giant", "idle");
+      await go(gEl, 0, 340, "", "ease-in-out");
+      gEl.classList.remove("front", "striking");
+      gBusy = false;
+      if (pHp <= 0) return lose();
+      if (!attacking && now() >= blockUntil) pose(pEl, "prince", "idle");
+      if (!angry && phase().angry) {
+        angry = true;
+        gEl.classList.add("angry");
+        Sfx.play("drum", 2);
+        anim(layer, "flash", 500);
+        num(spot(gEl, 0.5, 0.15), t("fireAngry"), "hurt", 1);
+      }
+    }
+    async function giantLoop() {
+      await wait(1800);
+      while (!over) {
+        const ph = phase();
+        await wait(ph.wait[0] + Math.random() * (ph.wait[1] - ph.wait[0]));
+        if (over) return;
+        await strike(ph);
+      }
+    }
+
+    /* ---- water potions fill the two slots one at a time ---- */
+    async function potionLoop() {
+      await wait(1400);
+      while (!over) {
+        const i = pots.indexOf(false);
+        if (i >= 0) { pots[i] = true; renderPots(); anim(potEls[i], "pop", 500); Sfx.play("pop"); }
+        await wait(6200);
+      }
+    }
+    function pour(i, onto) {
+      if (!pots[i] || over) return;
+      pots[i] = false;
+      potSel = -1;
+      renderPots();
+      markTargets(false);
+      Sfx.play("charm");
+      if (onto === "sword") {
+        water = Math.min(6, water + 3);
+        anim(swordBtn, "charge", 600);
+        num(spot(pEl, 0.4, 0.2), t("fireWater"), "water", 1);
+      } else {
+        mist = true;
+        anim(shieldBtn, "charge", 600);
+        anim($(".bt-shield"), "pop", 400);
+        num(spot(pEl, 0.4, 0.2), t("fireMist"), "block", 1);
+      }
+      hud();
+    }
+
+    async function win() {
+      if (over) return;
+      over = true;
+      hud();
+      anim(layer, "shake", 500);
+      const at = spot(gEl, 0.5, 0.45);
+      burst(at, 16, "ember");
+      burst(at, 12, "drop");
+      await sleep(200);
+      still(gEl);
+      pose(gEl, "giant", "fallen");
+      gEl.classList.remove("angry", "striking", "front");
+      gEl.classList.add("fallen");
+      Sfx.play("shatter", 3);
+      await sleep(1400);
+      layer.classList.remove("in");
+      await sleep(400);
+      layer.remove();
+      done(hits);
+    }
+    async function lose() {
+      if (over) return;
+      over = true;
+      hud();
+      still(pEl);
+      pose(pEl, "prince", "hurt");
+      pEl.classList.add("down");
+      await sleep(1200);
+      layer.classList.remove("in");
+      await sleep(400);
+      layer.remove();
+      fail();
+    }
+
+    /* ---- input: the buttons act on touch-down (instant); a potion is dragged, or tapped then a button ---- */
+    let drag = null;
+    const btnAt = (x, y) => { const el = document.elementFromPoint(x, y), b = el && el.closest(".fg-btn"); return b ? b.dataset.b : null; };
+    const pad = $(".fg-pad");
+    pad.addEventListener("pointerdown", (e) => {
+      if (over || paused()) return;
+      const b = e.target.closest(".fg-btn"), p = e.target.closest(".fg-pot");
+      if (b) {
+        e.preventDefault();
+        if (potSel >= 0) return pour(potSel, b.dataset.b);
+        return b.dataset.b === "sword" ? attack() : block();
+      }
+      if (p && pots[+p.dataset.p]) {
+        drag = { i: +p.dataset.p, x: e.clientX, y: e.clientY, moved: false };
+        try { pad.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+    });
+    pad.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y, el = potEls[drag.i];
+      if (!drag.moved) { if (Math.hypot(dx, dy) < 8) return; drag.moved = true; el.classList.add("lift"); markTargets(true); Sfx.play("select"); }
+      el.firstElementChild && (el.firstElementChild.style.transform = `translate(${dx}px, ${dy}px) scale(1.25)`);
+      const t2 = btnAt(e.clientX, e.clientY);
+      [swordBtn, shieldBtn].forEach((b) => b.classList.toggle("over", b.dataset.b === t2));
+    });
+    const endDrag = (e, cancel) => {
+      if (!drag) return;
+      const d = drag, el = potEls[d.i];
+      drag = null;
+      el.classList.remove("lift");
+      [swordBtn, shieldBtn].forEach((b) => b.classList.remove("over"));
+      if (el.firstElementChild) el.firstElementChild.style.transform = "";
+      if (!d.moved) { potSel = potSel === d.i ? -1 : d.i; renderPots(); markTargets(potSel >= 0); Sfx.play("select"); return; }
+      markTargets(false);
+      const onto = cancel ? null : btnAt(e.clientX, e.clientY);
+      if (onto) pour(d.i, onto);
+    };
+    pad.addEventListener("pointerup", (e) => endDrag(e, false));
+    pad.addEventListener("pointercancel", (e) => endDrag(e, true));
+
+    hud();
+    renderPots();
+    giantLoop();
+    potionLoop();
+  }
+
   /* ---------- The wall without a door: swap the bricks until the golden drawing of the door is whole ---------- */
   // Stand-in picture (400x500) until the painted door_wall arrives: plum stone, a golden pointed-arch door,
   // and a different small carving on every side brick, so no two bricks look alike.
@@ -661,7 +1033,7 @@
     });
   }
 
-  const GAMES = { twins, door, guard };
+  const GAMES = { twins, door, guard, fire };
 
   const Mission = {
     open: false,
@@ -684,6 +1056,8 @@
       });
       document.getElementById("scene-screen").appendChild(btn);
       this.btn = btn;
+      const f = cfg().fire;
+      if (f) Art.probe([f.bg, f.potion].concat(Object.values(f.poses || {})).filter(Boolean), () => {});
       const g = cfg().guard;
       if (g) Art.probe([g.bg, g.bgFallback, g.guardianArt, g.guardianFallback, g.princeArt, g.princeFallback]
         .concat(Object.values(g.tools || {}), ...Object.values(g.poses || {}).map((o) => Object.values(o)), Object.values(g.fx || {}))
