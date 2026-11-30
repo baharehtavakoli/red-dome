@@ -1623,7 +1623,7 @@ html[dir="rtl"] #mission .bt-title { font: 800 19px/1.3 "Vazirmatn", sans-serif;
 #mission .ms-panel > .ms-x { position: absolute; z-index: 2; top: -12px; left: -10px; }
 #mission.playing .ms-actions:empty { display: none; }
 /* "leave the game?" */
-#mission .ms-ask { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: rgba(30, 6, 14, .55); opacity: 0; transition: opacity .2s; }
+#mission .ms-ask { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: rgba(30, 6, 14, .55); opacity: 0; transition: opacity .2s; }
 #mission .ms-ask.in { opacity: 1; }
 #mission .ms-ask-card { width: min(320px, 100%); padding: 22px 20px 18px; text-align: center; color: var(--ink);
   border: 28px solid transparent; border-image: url("../assets/ui/modal_frame.webp") 40 fill / 28px; filter: drop-shadow(0 10px 20px rgba(40, 8, 8, .5)); }
@@ -1631,6 +1631,11 @@ html[dir="rtl"] #mission .bt-title { font: 800 19px/1.3 "Vazirmatn", sans-serif;
 #mission .ms-ask-card p { margin: 0 0 14px; font: 700 14px/1.5 "Nunito", sans-serif; }
 html[dir="rtl"] #mission .ms-ask-card { direction: rtl; }
 html[dir="rtl"] #mission .ms-ask-card h4 { font: 800 19px/1.4 "Vazirmatn", sans-serif; }
+/* desktop: every full-screen layer stays in the phone-width column, like the scene */
+#tale, #mission, #onboard, #lang-pick, #modal-root { max-width: 520px; margin: 0 auto; }
+#tale, #mission, #onboard { box-shadow: 0 0 40px rgba(0, 0, 0, .5); }
+/* tale pictures: the whole 4:5 painting, as tall as the page allows (no crop) */
+#tale .tl-pic { max-height: none; height: min(calc(100vh - 430px), 560px); width: calc(min(calc(100vh - 430px), 560px) * .8); max-width: 100%; align-self: center; }
 html[dir="rtl"] #mission .ms-ask-card p { font-family: "Vazirmatn", sans-serif; line-height: 1.8; }
 #mission .bt-bars { position: relative; display: flex; gap: 12px; padding: 4px 12px; direction: ltr; }
 #mission .bt-bar { flex: 1; }
