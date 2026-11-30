@@ -571,26 +571,30 @@
     });
     paint();
 
-    function swap(a, b) {
-      const ra = bricks[a].getBoundingClientRect(), rb = bricks[b].getBoundingClientRect();
+    const mid = (r) => [r.left + r.width / 2, r.top + r.height / 2];
+    // a = the brick that moves to b; fromA = where brick a is on screen now (its dragged spot when it was dragged)
+    function swap(a, b, fromA) {
+      const ca = fromA || mid(bricks[a].getBoundingClientRect()), cb = mid(bricks[b].getBoundingClientRect());
       [at[a], at[b]] = [at[b], at[a]];
       sel = -1;
       n++;
       paint();
-      // each brick slides over from where it was
-      [[a, rb, ra], [b, ra, rb]].forEach(([i, from, to]) => {
+      // the dragged piece lands in b, the other one slides over to a
+      const ta = mid(bricks[a].getBoundingClientRect()), tb = mid(bricks[b].getBoundingClientRect());
+      [[b, ca, tb, fromA ? 1.12 : 1.06], [a, cb, ta, 1.06]].forEach(([i, from, to, sc]) => {
         const el = bricks[i];
         el.style.zIndex = 2;
-        el.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(1.06)` }, { transform: "none" }],
-          { duration: 220, easing: "cubic-bezier(.3,.7,.4,1)" }).onfinish = () => { el.style.zIndex = ""; };
+        el.animate([{ transform: `translate(${from[0] - to[0]}px, ${from[1] - to[1]}px) scale(${sc})` }, { transform: "none" }],
+          { duration: 200, easing: "cubic-bezier(.3,.7,.4,1)" }).onfinish = () => { el.style.zIndex = ""; };
       });
-      const snapped = [a, b].filter(ok);
       Sfx.play("place");
+      const snapped = [a, b].filter(ok);
       if (snapped.length) {
+        // a brick in its right place: it pops, a gold glow runs round it, sparks fly, a chime
         setTimeout(() => {
-          snapped.forEach((i) => { anim(bricks[i], "snap", 500); UI.sparkle(bricks[i].getBoundingClientRect(), 6); });
-          Sfx.play("pop");
-        }, 200);
+          snapped.forEach((i) => { anim(bricks[i], "snap", 700); UI.sparkle(bricks[i].getBoundingClientRect(), 12); });
+          Sfx.play("merge", snapped.length + 1);
+        }, 190);
       }
       if (at.every((p, i) => p === i)) finish();
     }
@@ -608,24 +612,51 @@
       done(n);
     }
 
-    // tap a brick, then another; or drag one onto the other. Bricks already in place stay put.
-    let from = -1;
+    // drag a brick onto another (it follows the finger), or tap one and then another. Bricks in place stay put.
+    const nope = (i) => { Sfx.play("error"); anim(bricks[i], "nope", 350); };
+    let drag = null;
+    const target = (x, y) => { const el = document.elementFromPoint(x, y), b = el && el.closest(".dr-brick"); return b && wall.contains(b) ? +b.dataset.i : -1; };
+    const hover = (i) => bricks.forEach((b, k) => b.classList.toggle("over", k === i));
+    const drop = () => { const d = drag; drag = null; hover(-1); if (d && d.moved) { const el = bricks[d.i]; el.classList.remove("lift"); el.style.transform = ""; } return d; };
     wall.addEventListener("pointerdown", (e) => {
       const b = e.target.closest(".dr-brick");
-      from = b && !over ? +b.dataset.i : -1;
+      if (!b || over || drag) return;
+      drag = { i: +b.dataset.i, x: e.clientX, y: e.clientY, moved: false };
+      try { wall.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    wall.addEventListener("pointermove", (e) => {
+      if (!drag || over || ok(drag.i)) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved) {
+        if (Math.hypot(dx, dy) < 8) return;
+        drag.moved = true;
+        sel = -1; paint();
+        bricks[drag.i].classList.add("lift");
+        Sfx.play("select");
+      }
+      bricks[drag.i].style.transform = `translate(${dx}px, ${dy}px) scale(1.12)`;
+      const t = target(e.clientX, e.clientY);
+      hover(t !== drag.i ? t : -1);
+    });
+    wall.addEventListener("pointercancel", () => {
+      const d = drop();
+      if (d && d.moved) bricks[d.i].animate([{ transform: "scale(1.12)" }, { transform: "none" }], { duration: 160 });
     });
     wall.addEventListener("pointerup", (e) => {
+      if (!drag) return;
+      const held = bricks[drag.i].getBoundingClientRect();
+      const d = drop();
       if (over) return;
-      const el = document.elementFromPoint(e.clientX, e.clientY);
-      const b = el && el.closest(".dr-brick");
-      const to = b ? +b.dataset.i : -1, f = from;
-      from = -1;
-      if (to < 0) return;
-      const nope = (i) => { Sfx.play("error"); anim(bricks[i], "nope", 350); };
-      if (f >= 0 && f !== to) {
-        if (ok(f) || ok(to)) return nope(ok(f) ? f : to);
-        return swap(f, to);
+      if (d.moved) {
+        const t = target(e.clientX, e.clientY);
+        if (t >= 0 && t !== d.i && !ok(t)) return swap(d.i, t, mid(held));
+        // dropped nowhere useful: the brick goes back
+        const home = mid(bricks[d.i].getBoundingClientRect()), c = mid(held);
+        bricks[d.i].animate([{ transform: `translate(${c[0] - home[0]}px, ${c[1] - home[1]}px) scale(1.12)` }, { transform: "none" }], { duration: 200, easing: "ease-out" });
+        if (t >= 0 && t !== d.i) nope(t);
+        return;
       }
+      const to = d.i;
       if (ok(to)) { sel = -1; paint(); return nope(to); }
       if (sel < 0) { sel = to; Sfx.play("select"); return paint(); }
       if (sel === to) { sel = -1; return paint(); }
