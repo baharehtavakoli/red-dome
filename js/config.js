@@ -156,7 +156,7 @@ window.GAME_CONFIG = {
       host: "nasrin", kicker: "taleKicker1", title: "tale1Title", mission: "guard",
       pages: [
         { key: "tale1p1", img: "assets/scenes/tale/tale1_1.webp", fallback: "assets/characters/nasrin.webp", fit: "portrait" },
-        { key: "tale1p2", img: "assets/scenes/tale/tale1_2.webp", fallback: "assets/scenes/intro/intro_ladies.webp" },
+        { key: "tale1p2", img: "assets/scenes/tale/tale1_2.webp?v=2", fallback: "assets/scenes/intro/intro_ladies.webp" },
         { key: "tale1p3", img: "assets/scenes/tale/tale1_3b.webp", fallback: "assets/characters/nasrin.webp", fit: "portrait" },
         { key: "tale1p4", img: "assets/scenes/tale/tale1_4.webp", fallback: "assets/scenes/battle/battle_bg.webp" },
       ],

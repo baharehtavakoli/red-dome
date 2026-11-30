@@ -561,7 +561,8 @@
         `<button class="dr-brick" data-i="${i}" aria-label="brick" style="background-position:${pos(p)}"></button>`).join("")}<i class="dr-light"></i></div>`;
     const wall = body.querySelector(".dr-wall"), bricks = [...wall.querySelectorAll(".dr-brick")];
     // the painted wall replaces the stand-in as soon as it exists
-    if (opts.art) { const im = new Image(); im.onload = () => wall.style.setProperty("--door", `url('${opts.art}')`); im.src = opts.art; }
+    // (an absolute url: a relative one inside a css variable is resolved from the stylesheet's folder)
+    if (opts.art) { const src = new URL(opts.art, location.href).href, im = new Image(); im.onload = () => wall.style.setProperty("--door", `url('${src}')`); im.src = src; }
     let sel = -1, n = 0, over = false;
     const ok = (i) => at[i] === i;
     const paint = () => bricks.forEach((b, i) => {
