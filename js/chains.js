@@ -28,7 +28,7 @@ window.CHAINS = {
     name: "Stone",
     color: "#c0503a",
     frame: "assets/ui/slot_clay.webp", // item box behind this chain's items (orders, info bar)
-    generator: { id: "quarry", name: "Quarry", icon: "assets/generators/quarry.webp", emoji: "⛏️", energyCost: 1 },
+    generator: { id: "quarry", name: "Quarry", icon: "assets/generators/quarry.webp?v=2", emoji: "⛏️", energyCost: 1 },
     items: [
       { id: "pebble",           name: "Pebble",           icon: "assets/items/pebble.webp",           emoji: "🪨" },
       { id: "stone",            name: "Stone",            icon: "assets/items/stone.webp",            emoji: "🗿" },
@@ -43,7 +43,7 @@ window.CHAINS = {
     name: "Garden",
     color: "#4f8a3c",
     frame: "assets/ui/slot_turquoise.webp",
-    generator: { id: "flower_pot", name: "Flower Pot", icon: "assets/generators/flower_pot.webp", emoji: "🪴", energyCost: 1 },
+    generator: { id: "flower_pot", name: "Flower Pot", icon: "assets/generators/flower_pot.webp?v=2", emoji: "🪴", energyCost: 1 },
     items: [
       { id: "seed",             name: "Seed",             icon: "assets/items/seed.webp",             emoji: "🌰" },
       { id: "sprout",           name: "Sprout",           icon: "assets/items/sprout.webp",           emoji: "🌱" },
@@ -56,9 +56,9 @@ window.CHAINS = {
     name: "Jewel",
     color: "#1f9e9a",
     frame: "assets/ui/slot_lapis.webp",
-    generator: { id: "jewel_box", name: "Jewel Box", icon: "assets/generators/jewel_box.webp", emoji: "🧰", energyCost: 1 },
+    generator: { id: "jewel_box", name: "Jewel Box", icon: "assets/generators/jewel_box.webp?v=2", emoji: "🧰", energyCost: 1 },
     items: [
-      { id: "rough_gem",    name: "Rough Gem",    icon: "assets/items/rough_gem.webp",    emoji: "🔹" },
+      { id: "rough_gem",    name: "Rough Gem",    icon: "assets/items/rough_gem.webp?v=2",    emoji: "🔹" },
       { id: "polished_gem", name: "Polished Gem", icon: "assets/items/polished_gem.webp", emoji: "💎" },
       { id: "pearl",        name: "Pearl",        icon: "assets/items/pearl.webp",        emoji: "🦪" },
       { id: "pearl_string", name: "Pearl String", icon: "assets/items/pearl_string.webp", emoji: "📿" },
@@ -70,7 +70,7 @@ window.CHAINS = {
     name: "Magic",
     color: "#c9971f",
     frame: "assets/ui/slot_gold.webp",
-    generator: { id: "star_chest", name: "Star Chest", icon: "assets/generators/star_chest.webp", emoji: "🌠", energyCost: 1 },
+    generator: { id: "star_chest", name: "Star Chest", icon: "assets/generators/star_chest.webp?v=2", emoji: "🌠", energyCost: 1 },
     items: [
       { id: "star_shard", name: "Star Shard", icon: "assets/items/star_shard.webp", emoji: "✨" },
       { id: "star",       name: "Star",       icon: "assets/items/star.webp",       emoji: "🌟" },
