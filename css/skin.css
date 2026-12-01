@@ -123,7 +123,8 @@
   border: 0; border-radius: 0; box-shadow: none;
   background: var(--slot, none) center / 100% 100% no-repeat;
 }
-.ui-art .req img.art, .ui-art .info-icon img.art { width: 74%; height: 74%; }
+/* item art now has more margin in its file (so it sits inside the board tile); shown a bit larger here to match */
+.ui-art .req img.art, .ui-art .info-icon img.art { width: 87%; height: 87%; }
 .ui-art .deliver, .ui-art .deliver:not(.off), .ui-art .deliver.off { border-image-width: 0 13px; }
 .ui-art .piece .lvl, .ui-art .piece .tick, .ui-art .piece .bolt, .ui-art .req .lvl, .ui-art .req .check { z-index: 1; }
 /* pieces now fill the tile: keep the badges inside it so they don't cover the neighbour's badges */

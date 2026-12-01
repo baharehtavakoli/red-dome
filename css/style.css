@@ -1094,6 +1094,7 @@ img.art { width: 82%; height: 82%; object-fit: contain; pointer-events: none; }
   background: var(--slot, none) center / 100% 100% no-repeat, rgba(0, 0, 0, .05); font-size: 28px;
 }
 .chain-art img.art { width: 78%; height: 78%; }
+.chain-step:not(.chain-gen) .chain-art img.art { width: 92%; height: 92%; }
 .chain-step small { font: 800 11px/1.15 "Nunito", sans-serif; color: var(--ink); text-align: center; }
 .chain-step i { font: 900 10px "Nunito", sans-serif; font-style: normal; color: var(--gold-d); }
 .chain-step.done .chain-art { opacity: .55; }
@@ -1339,6 +1340,7 @@ html[dir="rtl"] #onboard .ob-skip { right: auto; left: max(14px, calc(50% - 246p
 #mission .ms-back { background: radial-gradient(circle at 50% 40%, #8a2a3a, #4a1220); }
 #mission .ms-front { background: radial-gradient(circle at 50% 40%, #fff8e6, #f0dcb2); transform: rotateY(180deg); }
 #mission .ms-ic, #mission .ms-card img { width: 74%; height: 74%; object-fit: contain; }
+#mission .ms-front .ms-ic { width: 87%; height: 87%; }
 #mission .ms-card.matched .ms-front { border-color: #2e9d58; box-shadow: 0 0 0 3px rgba(46, 157, 88, .35), 0 0 14px rgba(255, 215, 106, .8); }
 #mission .ms-card.matched { animation: ms-pop .4s ease; }
 @keyframes ms-pop { 50% { transform: rotateY(180deg) scale(1.1); } }

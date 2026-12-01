@@ -32,10 +32,10 @@ window.CHAINS = {
     items: [
       { id: "pebble",           name: "Pebble",           icon: "assets/items/pebble.webp",           emoji: "🪨" },
       { id: "stone",            name: "Stone",            icon: "assets/items/stone.webp",            emoji: "🗿" },
-      { id: "red_brick",        name: "Red Brick",        icon: "assets/items/red_brick.webp",        emoji: "🧱" },
-      { id: "red_tile",         name: "Red Tile",         icon: "assets/items/red_tile.webp",         emoji: "🟥" },
-      { id: "glazed_red_tile",  name: "Glazed Red Tile",  icon: "assets/items/glazed_red_tile.webp",  emoji: "🀄" },
-      { id: "carved_red_panel", name: "Carved Red Panel", icon: "assets/items/carved_red_panel.webp", emoji: "🏵️" },
+      { id: "red_brick",        name: "Red Brick",        icon: "assets/items/red_brick.webp?v=2",        emoji: "🧱" },
+      { id: "red_tile",         name: "Red Tile",         icon: "assets/items/red_tile.webp?v=3",         emoji: "🟥" },
+      { id: "glazed_red_tile",  name: "Glazed Red Tile",  icon: "assets/items/glazed_red_tile.webp?v=3",  emoji: "🀄" },
+      { id: "carved_red_panel", name: "Carved Red Panel", icon: "assets/items/carved_red_panel.webp?v=3", emoji: "🏵️" },
     ],
   },
 
@@ -47,8 +47,8 @@ window.CHAINS = {
     items: [
       { id: "seed",             name: "Seed",             icon: "assets/items/seed.webp",             emoji: "🌰" },
       { id: "sprout",           name: "Sprout",           icon: "assets/items/sprout.webp",           emoji: "🌱" },
-      { id: "rose_bush",        name: "Rose Bush",        icon: "assets/items/rose_bush.webp",        emoji: "🌹" },
-      { id: "pomegranate_tree", name: "Pomegranate Tree", icon: "assets/items/pomegranate_tree.webp", emoji: "🌳" },
+      { id: "rose_bush",        name: "Rose Bush",        icon: "assets/items/rose_bush.webp?v=2",        emoji: "🌹" },
+      { id: "pomegranate_tree", name: "Pomegranate Tree", icon: "assets/items/pomegranate_tree.webp?v=2", emoji: "🌳" },
     ],
   },
 
@@ -59,10 +59,10 @@ window.CHAINS = {
     generator: { id: "jewel_box", name: "Jewel Box", icon: "assets/generators/jewel_box.webp?v=2", emoji: "🧰", energyCost: 1 },
     items: [
       { id: "rough_gem",    name: "Rough Gem",    icon: "assets/items/rough_gem.webp?v=2",    emoji: "🔹" },
-      { id: "polished_gem", name: "Polished Gem", icon: "assets/items/polished_gem.webp", emoji: "💎" },
-      { id: "pearl",        name: "Pearl",        icon: "assets/items/pearl.webp",        emoji: "🦪" },
-      { id: "pearl_string", name: "Pearl String", icon: "assets/items/pearl_string.webp", emoji: "📿" },
-      { id: "royal_pearl",  name: "Royal Pearl",  icon: "assets/items/royal_pearl.webp",  emoji: "👑" },
+      { id: "polished_gem", name: "Polished Gem", icon: "assets/items/polished_gem.webp?v=2", emoji: "💎" },
+      { id: "pearl",        name: "Pearl",        icon: "assets/items/pearl.webp?v=2",        emoji: "🦪" },
+      { id: "pearl_string", name: "Pearl String", icon: "assets/items/pearl_string.webp?v=2", emoji: "📿" },
+      { id: "royal_pearl",  name: "Royal Pearl",  icon: "assets/items/royal_pearl.webp?v=2",  emoji: "👑" },
     ],
   },
 
@@ -73,9 +73,9 @@ window.CHAINS = {
     generator: { id: "star_chest", name: "Star Chest", icon: "assets/generators/star_chest.webp?v=2", emoji: "🌠", energyCost: 1 },
     items: [
       { id: "star_shard", name: "Star Shard", icon: "assets/items/star_shard.webp", emoji: "✨" },
-      { id: "star",       name: "Star",       icon: "assets/items/star.webp",       emoji: "🌟" },
+      { id: "star",       name: "Star",       icon: "assets/items/star.webp?v=2",       emoji: "🌟" },
       {
-        id: "astrolabe_charm", name: "Astrolabe Charm", icon: "assets/items/astrolabe_charm.webp", emoji: "🧭",
+        id: "astrolabe_charm", name: "Astrolabe Charm", icon: "assets/items/astrolabe_charm.webp?v=2", emoji: "🧭",
         orderable: false,
         special: "clearTalismans",
         description: "Breaks all talismans around it",
