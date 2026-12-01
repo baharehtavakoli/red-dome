@@ -163,7 +163,24 @@
   border: 0; box-shadow: none; border-radius: 0;
   background: url("../assets/ui/slot_gold.webp") center / 100% 100% no-repeat;
 }
-.ui-art .piece.gen:has(img.art) img.art { width: 90%; height: 90%; }
+/* generators stand out: a little bigger than their tile, a soft gold glow behind, a light gliding over now and then,
+   so it reads at a glance that they are tapped to make items */
+.ui-art .piece.gen:has(img.art) { z-index: 1; isolation: isolate; transform: scale(1.1); }
+.ui-art .piece.gen:has(img.art) img.art { position: relative; width: 104%; height: 104%; max-width: none; filter: drop-shadow(0 2px 2px rgba(70, 30, 10, .35)); }
+.ui-art .piece.gen:has(img.art)::before {
+  content: ""; position: absolute; inset: -13%; z-index: -1; border-radius: 34%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 214, 96, 1) 72%, rgba(255, 196, 70, .55) 86%, rgba(255, 190, 60, 0));
+  animation: gen-glow 2.6s ease-in-out infinite;
+}
+.ui-art .piece.gen:has(img.art)::after {
+  content: ""; position: absolute; inset: 7%; border-radius: 20%; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 42%, rgba(255, 252, 228, .6) 50%, rgba(255, 255, 255, 0) 58%) no-repeat;
+  background-size: 260% 100%; background-position: 170% 0; mix-blend-mode: screen;
+  animation: gen-shine 3.6s ease-in-out infinite;
+}
+@keyframes gen-glow { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes gen-shine { 0%, 62% { background-position: 170% 0; } 100% { background-position: -70% 0; } }
+@media (prefers-reduced-motion: reduce) { .ui-art .piece.gen:has(img.art)::before, .ui-art .piece.gen:has(img.art)::after { animation: none; } }
 .ui-art .talisman:has(img.art) { background: none; border: 0; padding: 0; overflow: hidden; animation: none; box-shadow: none; }
 .ui-art .talisman img.art { width: 100%; height: 100%; object-fit: cover; }
 
