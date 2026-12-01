@@ -80,7 +80,7 @@
       const isMax = cell.level === ch.items.length;
       const want = wanted && wanted.has(U.key(cell.chain, cell.level));
       const special = def.special ? " special" : "";
-      return `<div class="piece item${isMax ? " max" : ""}${special}" style="--c:${ch.color}">${Art.html(def.icon, def.emoji)}` +
+      return `<div class="piece item${isMax ? " max" : ""}${special}" style="--c:${ch.color};${U.enamelVar(cell.chain)}">${Art.html(def.icon, def.emoji)}` +
         `<span class="lvl">${cell.level}</span>${want ? '<span class="tick">✓</span>' : ""}</div>`;
     },
 

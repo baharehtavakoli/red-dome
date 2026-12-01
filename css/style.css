@@ -1923,3 +1923,16 @@ html[dir="rtl"] #mission .fg-tip { font-family: "Vazirmatn", sans-serif; line-he
 .modal.tease .tease-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .modal.tease .tease-kicker { display: block; font: 800 12px/1.4 "Nunito", "Vazirmatn", sans-serif; letter-spacing: .06em; color: var(--red-l); }
 .modal.tease h3 { margin: 2px 0 8px; }
+
+/* ---------- small round badges (level, done, energy, "!", "+"): a gold rim around coloured enamel,
+   like the game's medallions, instead of flat web circles ---------- */
+.piece .lvl, .req .lvl, .piece .tick, .req .check, .piece .bolt, .gift-btn .badge, .merge-btn .badge, .pill-plus, .daily-grid .day .check {
+  border: 1.5px solid #ecc65e;
+  background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 46%), var(--en, #178e8a);
+  box-shadow: 0 0 0 1px #6b3410, 0 1px 2px rgba(40, 10, 5, .45), inset 0 -1px 2px rgba(0, 0, 0, .3);
+  color: #fff8e6; text-shadow: 0 1px 1px rgba(40, 10, 5, .85);
+}
+.piece .lvl, .req .lvl { min-width: 15px; height: 15px; padding: 0 2px; border-radius: 8px; font: 900 10px/12px "Nunito", sans-serif; }
+.piece .tick, .req .check, .daily-grid .day .check { --en: #178e8a; }
+.piece .bolt, .gift-btn .badge { --en: #9b1c1c; }
+.merge-btn .badge, .pill-plus { --en: #178e8a; }

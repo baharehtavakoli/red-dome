@@ -26,6 +26,13 @@
       return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     },
     /* CSS custom property pointing at a chain's slot frame image (or nothing). */
+    // the enamel colour of a chain's small badges: the same colour family as its slot frame (clay, turquoise, lapis, gold)
+    enamelVar(chain) {
+      const f = (window.CHAINS[chain] && window.CHAINS[chain].frame) || "";
+      const c = /clay/.test(f) ? "#b04a2a" : /turquoise/.test(f) ? "#178e8a" : /lapis/.test(f) ? "#2a4592" : /gold/.test(f) ? "#b8860f" : "";
+      return c ? `--en:${c}` : "";
+    },
+
     slotVar(chain) {
       const f = window.CHAINS[chain] && window.CHAINS[chain].frame;
       // absolute URL: a relative url() inside a custom property resolves against the stylesheet in some browsers

@@ -129,7 +129,7 @@
         const ready = !!this.find(o);
         const reqs = o.items.map((it, k) => {
           const def = U.item(it.chain, it.level), have = this.has(it);
-          return `<div class="req${have ? " have" : ""}" style="--c:${CHAINS[it.chain].color};${U.slotVar(it.chain)}" data-req="${s}:${k}">` +
+          return `<div class="req${have ? " have" : ""}" style="--c:${CHAINS[it.chain].color};${U.slotVar(it.chain)};${U.enamelVar(it.chain)}" data-req="${s}:${k}">` +
             `${Art.html(def.icon, def.emoji)}<span class="lvl">${it.level}</span>${have ? '<span class="check">✓</span>' : ""}</div>`;
         }).join("");
         html = `<div class="order${ready ? " ready" : ""}">
