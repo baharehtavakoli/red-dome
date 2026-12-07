@@ -10,6 +10,11 @@
   /* ---------- Find the twins: a memory game with talismans ---------- */
   const TREASURES = ["pearl", "rough_gem", "red_brick", "rose_bush", "star_shard", "glazed_red_tile"];
   const EMOJI = { pearl: "⚪", rough_gem: "💎", red_brick: "🧱", rose_bush: "🌹", star_shard: "✨", glazed_red_tile: "🟥" };
+  // the item's own icon path from chains.js (it carries the image's ?v=, which is what the art probe knows)
+  const itemIcon = (id) => {
+    for (const ch of Object.values(window.CHAINS || {})) { const it = ch.items.find((x) => x.id === id); if (it) return it.icon; }
+    return `assets/items/${id}.webp`;
+  };
 
   /* done(tries) when every pair is found; fail() when the tries run out first (opts.maxTries). */
   function twins(body, done, fail, opts = {}) {
@@ -20,7 +25,7 @@
       <div class="ms-grid">${deck.map((k, i) => `
         <button class="ms-card" data-i="${i}" aria-label="${U.esc(GAME_CONFIG.talisman.name || "")}">
           <span class="ms-back">${Art.html(GAME_CONFIG.talisman.icon, "🔶", "ms-ic")}</span>
-          <span class="ms-front">${Art.html(`assets/items/${k}.webp`, EMOJI[k], "ms-ic")}</span>
+          <span class="ms-front">${Art.html(itemIcon(k), EMOJI[k], "ms-ic")}</span>
         </button>`).join("")}</div>
       <p class="ms-moves">${max ? t("twinsLeft", { n: max }) : t("twinsMoves", { n: 0 })}</p>`;
     const cards = [...body.querySelectorAll(".ms-card")], moves = body.querySelector(".ms-moves");
