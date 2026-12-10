@@ -531,7 +531,10 @@
       prince: has(PP.idle) || pick([G.princeArt, G.princeFallback]),
       slash: has(G.fx && G.fx.slash),
     };
-    const poseSrc = { prince: (n) => has(PP[n]) || art.prince, giant: (n) => has(FP[n]) || (standIn && has(GP[n])) || art.giant };
+    // the goddess's poses; a missing second throw uses the first, and the bronze guardian stands in when none exist
+    const STAND_IN = { throw_a: "strike", throw_b: "strike" };
+    const poseSrc = { prince: (n) => has(PP[n]) || art.prince,
+      giant: (n) => has(FP[n]) || (n === "throw_b" && has(FP.throw_a)) || (standIn && has(GP[STAND_IN[n] || n])) || art.giant };
     const toolIcon = (k) => { const p = G.tools && G.tools[k]; return has(p) ? `<img src="${p}" alt="" draggable="false">` : `<span>${TOOLS[k].emoji}</span>`; };
     const potionIcon = has(opts.potion) ? `<img src="${opts.potion}" alt="" draggable="false">` : `<span class="fg-emoji">🧪</span>`;
 
@@ -571,6 +574,7 @@
     const swordBtn = $(".fg-btn.sword"), shieldBtn = $(".fg-btn.shield"), potEls = [...layer.querySelectorAll(".fg-pot")];
     let gHp = gMax, pHp = pMax, over = false, angry = false, hits = 0, warned = false;
     let attacking = false, queuedAttack = false, gBusy = false, blockUntil = 0, shieldReady = 0, water = 0, mist = false;
+    let shieldAt = -1e9, chargeAt = 0; // when the shield was last raised, and when her current throw began
     const pots = [false, false];
     let potSel = -1;
     const now = () => performance.now();
@@ -686,6 +690,7 @@
       // up long enough to cover the smash when raised as soon as the giant rears up
       blockUntil = t0 + 820;
       shieldReady = t0 + 1150;
+      shieldAt = t0;
       Sfx.play("select");
       anim(shieldBtn, "press", 200);
       shieldBtn.classList.add("up");
@@ -693,23 +698,38 @@
       setTimeout(() => { shieldBtn.classList.remove("up"); if (!over && !attacking && !gBusy) pose(pEl, "prince", "idle"); }, 820);
     }
 
-    /* ---- the giant: waits, rears up (its only tell), smashes ---- */
+    // a point on the painted figure itself (the picture is fitted inside its box, bottom-centred)
+    const artSpot = (el, fx, fy) => {
+      const img = el.querySelector("img"), r = img.getBoundingClientRect(), s = fxEl.getBoundingClientRect();
+      const k = Math.min(r.width / (img.naturalWidth || 2), r.height / (img.naturalHeight || 3));
+      const w = (img.naturalWidth || 2) * k, h = (img.naturalHeight || 3) * k;
+      return { x: r.left - s.left + (r.width - w) / 2 + w * fx, y: r.top - s.top + (r.height - h) + h * fy };
+    };
+    /* ---- the goddess: gathers fire (her glow is the only tell), then throws it from where she floats:
+       a fireball from one palm, or a low wave of flame from both ---- */
     async function strike(ph) {
       gBusy = true;
-      gEl.classList.add("striking");
-      pose(gEl, "giant", "windup");
+      gEl.classList.add("striking", "charging");
+      chargeAt = now();
       Sfx.play("drum");
-      go(gEl, -18, 160, "scale(1.06) rotate(-5deg)", "ease-out");
       await wait(ph.tell);
       if (over) return;
-      pose(gEl, "giant", "strike");
-      gEl.classList.add("front");
-      const reach = dist() - pEl.offsetWidth * 0.78;
-      await go(gEl, reach, 130, "rotate(4deg)", "cubic-bezier(.6,0,.9,.5)");
+      const kind = Math.random() < 0.5 ? "a" : "b";
+      gEl.classList.remove("charging");
+      pose(gEl, "giant", "throw_" + kind);
+      Sfx.play("whoosh");
+      const from = artSpot(gEl, kind === "a" ? 0.86 : 0.8, kind === "a" ? 0.27 : 0.38);
+      const at = kind === "a" ? spot(pEl, 0.42, 0.42) : spot(pEl, 0.45, 0.72);
+      const shot = put("fg-shot " + kind, from, "", 900);
+      await shot.animate([
+        { transform: "translate(-50%, -50%) scale(.45)", opacity: 0.6 },
+        { transform: `translate(calc(-50% + ${at.x - from.x}px), calc(-50% + ${at.y - from.y}px)) scale(1)`, opacity: 1 },
+      ], { duration: kind === "a" ? 300 : 380, easing: "cubic-bezier(.45,0,.9,.6)", fill: "forwards" }).finished.catch(() => {});
+      shot.remove();
       if (over) return;
-      const at = spot(pEl, 0.4, 0.5);
       anim(layer, "shake", 350);
-      if (mist || now() < blockUntil) {
+      // a shield raised at any moment since she began gathering this fire stops it
+      if (mist || shieldAt >= chargeAt - 120 || now() < blockUntil) {
         Sfx.play("clang");
         pose(pEl, "prince", "block");
         boom(at, 2, "block");
@@ -726,7 +746,6 @@
         }
         hud();
         await sleep(110);
-        await go(gEl, reach * 0.55, 170, "rotate(-3deg)", "ease-out");
       } else {
         pHp -= ph.dmg;
         Sfx.play("error");
@@ -744,8 +763,8 @@
       await sleep(140);
       if (gHp <= 0) return win();
       pose(gEl, "giant", "idle");
-      await go(gEl, 0, 340, "", "ease-in-out");
-      gEl.classList.remove("front", "striking");
+      gEl.classList.remove("striking");
+      await sleep(200);
       gBusy = false;
       if (pHp <= 0) return lose();
       if (!attacking && now() >= blockUntil) pose(pEl, "prince", "idle");

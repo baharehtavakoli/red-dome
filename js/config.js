@@ -179,7 +179,7 @@ window.GAME_CONFIG = {
         { key: "tale3p3", img: "assets/scenes/tale/tale3_3.webp", fallback: "assets/scenes/tale/tale1_3.webp" },
       ],
     },
-    // night 4, after the towers: the princess's doubt, the fire that blackened her heart; then the fire giant
+    // night 4, after the towers: the princess's doubt, the fire that blackened her heart; then the fire goddess
     tale4: {
       host: "nasrin", kicker: "taleKicker4", title: "tale4Title", mission: "fire",
       pages: [
@@ -208,12 +208,12 @@ window.GAME_CONFIG = {
   /* Story missions (js/mission.js): a mini-game after a chapter, opened by domeParts[].mission. */
   missions: {
     twins: { host: "nasrin", maxTries: 14, reward: { energy: 20, stars: 3 } }, // after the Stone Stairs; 6 pairs, 14 tries
-    // after the towers: the fire giant, a real-time fight with sword and shield buttons and water potions
+    // after the towers: the fire goddess, a real-time fight with sword and shield buttons and water potions
     fire: { host: "nasrin", reward: { energy: 30, stars: 6 }, giantHp: 36, princeHp: 6,   // its temper is FIRE_PHASES in mission.js
             bg: "assets/scenes/battle/fire_bg.webp", potion: "assets/scenes/battle/potion_water.webp",
-            // until these exist the bronze guardian stands in, tinted red (see ART_BRIEF_NIGHTS_4_5.md)
-            poses: { idle: "assets/scenes/battle/firegiant_idle.webp", windup: "assets/scenes/battle/firegiant_windup.webp",
-                     strike: "assets/scenes/battle/firegiant_strike.webp", fallen: "assets/scenes/battle/firegiant_fallen.webp" } },
+            // the Fire Goddess (ART_BRIEF_FIRE_GODDESS.md): she throws fire, a fireball (a) or a wave (b)
+            poses: { idle: "assets/scenes/battle/goddess_idle.webp", throw_a: "assets/scenes/battle/goddess_throw_a.webp",
+                     throw_b: "assets/scenes/battle/goddess_throw_b.webp", fallen: "assets/scenes/battle/goddess_fallen.webp" } },
     door: { host: "nasrin", art: "assets/scenes/door/door_wall.webp", reward: { energy: 25, stars: 5 } },  // after the dome; swap the bricks, no limit
     guard: { host: "nasrin", reward: { energy: 20, stars: 3 },   // after the pool: the merge battle with a bronze guardian
              guardianHp: 12, princeHp: 6,   // its temper (how often/hard it strikes) is GUARD_PHASES in mission.js

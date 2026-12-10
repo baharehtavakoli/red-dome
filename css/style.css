@@ -1936,3 +1936,16 @@ html[dir="rtl"] #mission .fg-tip { font-family: "Vazirmatn", sans-serif; line-he
 .piece .tick, .req .check, .daily-grid .day .check { --en: #178e8a; }
 .piece .bolt, .gift-btn .badge { --en: #9b1c1c; }
 .merge-btn .badge, .pill-plus { --en: #178e8a; }
+
+/* ---------- the Fire Goddess: she gathers fire, then throws a fireball (a) or a low wave of flame (b) ---------- */
+#mission .bt.fire .bt-guardian.charging img { animation: fg-gather .32s ease-in-out infinite alternate; }
+@keyframes fg-gather { to { filter: brightness(1.3) drop-shadow(0 0 16px #ffb02e) drop-shadow(0 0 6px #fff1b0); } }
+#mission .fg-shot { position: absolute; pointer-events: none; z-index: 3; transform: translate(-50%, -50%); }
+#mission .fg-shot.a { width: 64px; height: 64px; border-radius: 50%;
+  background: radial-gradient(circle at 42% 40%, #fffbe0 0 14%, #ffd54a 30%, #ff8a1e 56%, rgba(220, 60, 10, .85) 72%, rgba(220, 60, 10, 0) 76%);
+  box-shadow: 0 0 22px 8px rgba(255, 140, 30, .75); }
+#mission .fg-shot.b { width: 170px; height: 70px; border-radius: 50% 60% 40% 50% / 60% 70% 30% 40%;
+  background: radial-gradient(ellipse 70% 60% at 60% 55%, #fff4c0 0 10%, #ffcc3a 28%, #ff7a18 55%, rgba(210, 50, 10, .8) 74%, rgba(210, 50, 10, 0) 80%);
+  box-shadow: 0 0 26px 10px rgba(255, 120, 20, .6); }
+/* when she is beaten her own painting shows her fire dying down: no tilt, no grey */
+#mission .bt.fire .bt-guardian.fallen { transform: none; filter: none; }
