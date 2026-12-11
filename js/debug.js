@@ -5,12 +5,14 @@
      .../red-dome/?test=guard     the night-1 battle        ?test=twins   the twin talismans
      .../red-dome/?test=door      the hidden door           ?test=tale1 (tale2, tale3)  a tale night
      .../red-dome/?test=onboard   the opening story
+     .../red-dome/?test=night1    a whole night: its tale, then its mini-game (night1 to night5)
    It opens straight away and a "play again" button brings it back. Nothing is saved in test mode,
    so the real game progress on that device stays exactly as it was. */
 (function () {
   const TESTS = [
     ["guard", "⚔️ Battle"], ["twins", "🃏 Twins"], ["door", "🚪 Door"], ["fire", "🔥 Fire"],
-    ["tale1", "📖 Tale 1"], ["tale2", "📖 Tale 2"], ["tale3", "📖 Tale 3"], ["tale4", "📖 Tale 4"], ["tale5", "📖 Tale 5"], ["onboard", "🎬 Opening"],
+    ["tale1", "📖 Tale 1"], ["tale2", "📖 Tale 2"], ["tale3", "📖 Tale 3"], ["tale4", "📖 Tale 4"], ["tale5", "📖 Tale 5"],
+    ["night1", "🌙 Night 1"], ["night2", "🌙 Night 2"], ["night3", "🌙 Night 3"], ["night4", "🌙 Night 4"], ["night5", "🌙 Night 5"], ["onboard", "🎬 Opening"],
   ];
 
   const Debug = {
@@ -38,6 +40,13 @@
         bar.hidden = true; // out of the way while the piece is playing
         if (id === "onboard") await Onboard.play();
         else if (/^tale\d$/.test(id)) await Tale.play(id, { replay: true });
+        else if (/^night\d$/.test(id)) {
+          // a whole night as the player meets it: the tale, then straight into its mini-game
+          const tale = "tale" + id.slice(5), m = ((GAME_CONFIG.tales || {})[tale] || {}).mission;
+          State.d.missions = State.d.missions || {};
+          if (m) delete State.d.missions[m];
+          await Tale.play(tale);
+        }
         else {
           State.d.missions = State.d.missions || {};
           delete State.d.missions[id];
