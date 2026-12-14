@@ -67,11 +67,9 @@
           else setTimeout(wait, 100);
         })();
       };
-      // first launch: ask for the language before the story starts
-      if (!I18N.chosen) I18N.ask(waitForArt); else waitForArt();
-    } else if (!I18N.chosen) {
-      // players from before the language choice existed get asked once too
-      I18N.ask();
+      // no language screen: the game starts straight away in the phone's language (Persian on a Persian phone,
+      // English otherwise); it can be switched any time in Settings
+      waitForArt();
     }
     State.save();
 
