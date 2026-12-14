@@ -3,6 +3,7 @@
    Splash.show(onPlay) calls onPlay once the player taps Play. */
 (function () {
   const ART = "assets/scenes/intro/intro_dome_top.webp";
+  const SHOW_LANG = false; // the language button is hidden for now; set to true to bring it back
 
   const Splash = {
     show(onPlay) {
@@ -17,7 +18,7 @@
           <h1 class="sp-title">${fa ? "گنبد سرخ" : "The Red Dome"}</h1>
           <p class="sp-sub">${t("splashSub")}</p>
           <button class="btn gold sp-play">${t("splashPlay")}</button>
-          <button class="sp-lang" aria-label="Language">${fa ? "English" : "فارسی"}</button>
+          ${SHOW_LANG ? `<button class="sp-lang" aria-label="Language">${fa ? "English" : "فارسی"}</button>` : ""}
         </div>`;
       document.body.appendChild(el);
       requestAnimationFrame(() => el.classList.add("in"));
@@ -28,7 +29,8 @@
         onPlay && onPlay();
       }, { once: true });
       // switching language reloads the page in the other language (and comes back to this screen)
-      el.querySelector(".sp-lang").addEventListener("click", () => { State.saveNow(); I18N.set(fa ? "en" : "fa"); });
+      const lb = el.querySelector(".sp-lang");
+      if (lb) lb.addEventListener("click", () => { State.saveNow(); I18N.set(fa ? "en" : "fa"); });
     },
   };
 
