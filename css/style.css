@@ -2047,3 +2047,13 @@ html[dir="rtl"] #splash .sp-sub { font-family: "Vazirmatn", sans-serif; }
 #splash .sp-lang { margin-top: 6px; padding: 8px 18px; border-radius: 18px; border: 1px solid rgba(243, 210, 122, .55); background: rgba(20, 6, 24, .45);
   color: #f7ecd5; font: 700 14px/1 "Nunito", "Vazirmatn", sans-serif; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { #splash .sp-bg, #splash .sp-glow, #splash .sp-content, #splash .sp-play { animation: none; } }
+
+/* "previous page" in the storybook and the opening: the round back medallion beside Next, not a text button */
+.pg-back { flex: none; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; align-self: center;
+  background: url("../assets/ui/btn_back.webp") center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(40, 8, 8, .5));
+  -webkit-tap-highlight-color: transparent; transition: transform .1s; }
+.pg-back:active { transform: scale(.92); }
+/* right-to-left: the previous page is to the right, so the arrow points right */
+html[dir="rtl"] .pg-back { transform: scaleX(-1); }
+html[dir="rtl"] .pg-back:active { transform: scaleX(-1) scale(.92); }
+#onboard .ob-prev.pg-back, html.ui-art #onboard .ob-foot .pg-back, html.ui-art #tale .tl-foot .pg-back { min-width: 0; min-height: 0; width: 52px; height: 52px; padding: 0; font-size: 0; }

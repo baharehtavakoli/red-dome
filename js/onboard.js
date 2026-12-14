@@ -49,7 +49,7 @@
           <div class="ob-card">
             <div class="ob-box"><div class="ob-who"></div><p class="ob-text"></p></div>
             <div class="ob-foot">
-              <button class="btn ghost ob-prev">${t("obPrev")}</button>
+              <button class="ob-prev pg-back" aria-label="${t("obPrev")}"></button>
               <div class="ob-dots">${SCREENS.map(() => "<i></i>").join("")}</div>
               <button class="btn gold ob-next"></button>
             </div>

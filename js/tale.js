@@ -37,7 +37,7 @@
               <span class="tl-num"></span>
             </div>
             <div class="tl-foot">
-              <button class="btn ghost tl-prev">${t("obPrev")}</button>
+              <button class="tl-prev pg-back" aria-label="${t("obPrev")}"></button>
               <button class="btn gold tl-next"></button>
             </div>
           </div>
