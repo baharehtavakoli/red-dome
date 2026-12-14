@@ -51,7 +51,9 @@
 
     if (test) {
       Debug.runTest(test);
-    } else if (!State.d.seenIntro) {
+    } else if (State.d.seenIntro) {
+      Splash.show(); // returning players: the start screen, then the dome as they left it
+    } else {
       // lock the scene while the intro's art loads, so the board can't be opened under it
       Scene.busy = true;
       document.getElementById("scene-screen").classList.add("cinematic");
@@ -67,9 +69,9 @@
           else setTimeout(wait, 100);
         })();
       };
-      // no language screen: the game starts straight away in the phone's language (Persian on a Persian phone,
-      // English otherwise); it can be switched any time in Settings
-      waitForArt();
+      // the start screen first (in the phone's language, switchable there and in Settings), then the opening story;
+      // the art keeps loading behind it
+      Splash.show(waitForArt);
     }
     State.save();
 
