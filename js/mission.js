@@ -552,7 +552,8 @@
           <div class="bt-bar p"><b>${U.esc(t("princeName"))}</b><i><span></span></i></div>
         </div>
         <div class="bt-fighters">
-          <div class="bt-guardian"><img src="${art.giant}" alt="" draggable="false"></div>
+          <div class="bt-guardian"><i class="fg-floor"></i><i class="fg-aura"></i><img src="${art.giant}" alt="" draggable="false"><span class="fg-embers">${Array.from({ length: 14 }, () =>
+            `<i style="--x:${(18 + Math.random() * 64).toFixed(1)}%;--y:${(30 + Math.random() * 55).toFixed(1)}%;--d:${(2.4 + Math.random() * 2.2).toFixed(2)}s;--w:${(-1 - Math.random() * 3).toFixed(2)}s;--dx:${Math.round(Math.random() * 40 - 20)}px;--s:${(3 + Math.random() * 4).toFixed(1)}px"></i>`).join("")}</span></div>
           <div class="bt-prince"><img src="${art.prince}" alt="" draggable="false"><div class="bt-shield mist">${toolIcon("shield")}<b></b></div></div>
         </div>
         <div class="bt-fx"></div>
@@ -657,9 +658,9 @@
       const at = spot(gEl, 0.5 + (Math.random() - 0.5) * 0.12, 0.45);
       slash(at, wet ? 3 : 1, Math.random() < 0.5, wet);
       if (wet) {
-        Sfx.play("clang"); boom(at, 3, "water"); burst(at, 12, "drop"); flash(gEl, 110); anim(layer, "shake", 300);
+        Sfx.play("steam"); boom(at, 3, "water"); burst(at, 12, "drop"); flash(gEl, 110); anim(layer, "shake", 300);
       } else {
-        Sfx.play("place"); burst(at, 7, "ember");
+        Sfx.play("fireSwish"); burst(at, 7, "ember");
       }
       gHp -= v;
       hits++;
@@ -711,16 +712,18 @@
       gBusy = true;
       gEl.classList.add("striking", "charging");
       chargeAt = now();
-      Sfx.play("drum");
+      Sfx.play("gather");
       await wait(ph.tell);
       if (over) return;
       const kind = Math.random() < 0.5 ? "a" : "b";
       gEl.classList.remove("charging");
       pose(gEl, "giant", "throw_" + kind);
-      Sfx.play("whoosh");
-      const from = artSpot(gEl, kind === "a" ? 0.86 : 0.8, kind === "a" ? 0.27 : 0.38);
-      const at = kind === "a" ? spot(pEl, 0.42, 0.42) : spot(pEl, 0.45, 0.72);
-      const shot = put("fg-shot " + kind, from, "", 900);
+      Sfx.play("fireball");
+      // a: the small fireball from one palm, aimed high; b: the big one cast with both hands, at his chest
+      const from = artSpot(gEl, 0.87, kind === "a" ? 0.27 : 0.26);
+      const at = kind === "a" ? spot(pEl, 0.42, 0.36) : spot(pEl, 0.45, 0.5);
+      const shotArt = has(opts.shots && opts.shots[kind]);
+      const shot = put("fg-shot " + kind + (shotArt ? " art" : ""), from, shotArt ? `<img src="${shotArt}" alt="">` : "", 900);
       await shot.animate([
         { transform: "translate(-50%, -50%) scale(.45)", opacity: 0.6 },
         { transform: `translate(calc(-50% + ${at.x - from.x}px), calc(-50% + ${at.y - from.y}px)) scale(1)`, opacity: 1 },
@@ -730,7 +733,7 @@
       anim(layer, "shake", 350);
       // a shield raised at any moment since she began gathering this fire stops it
       if (mist || shieldAt >= chargeAt - 120 || now() < blockUntil) {
-        Sfx.play("clang");
+        Sfx.play("fireBlock");
         pose(pEl, "prince", "block");
         boom(at, 2, "block");
         burst(at, 12);
@@ -748,7 +751,7 @@
         await sleep(110);
       } else {
         pHp -= ph.dmg;
-        Sfx.play("error");
+        Sfx.play("fireHit");
         pose(pEl, "prince", "hurt");
         boom(at, 3, "hurt");
         flash(pEl, 120);
@@ -771,7 +774,7 @@
       if (!angry && phase().angry) {
         angry = true;
         gEl.classList.add("angry");
-        Sfx.play("drum", 2);
+        Sfx.play("gather", 2);
         anim(layer, "flash", 500);
         num(spot(gEl, 0.5, 0.15), t("fireAngry"), "hurt", 1);
       }
@@ -801,7 +804,7 @@
       potSel = -1;
       renderPots();
       markTargets(false);
-      Sfx.play("charm");
+      Sfx.play("pour");
       if (onto === "sword") {
         water = Math.min(6, water + 3);
         anim(swordBtn, "charge", 600);
@@ -828,7 +831,7 @@
       pose(gEl, "giant", "fallen");
       gEl.classList.remove("angry", "striking", "front");
       gEl.classList.add("fallen");
-      Sfx.play("shatter", 3);
+      Sfx.play("fade");
       await sleep(1400);
       layer.classList.remove("in");
       await sleep(400);
@@ -1086,7 +1089,7 @@
       document.getElementById("scene-screen").appendChild(btn);
       this.btn = btn;
       const f = cfg().fire;
-      if (f) Art.probe([f.bg, f.potion].concat(Object.values(f.poses || {})).filter(Boolean), () => {});
+      if (f) Art.probe([f.bg, f.potion].concat(Object.values(f.poses || {}), Object.values(f.shots || {})).filter(Boolean), () => {});
       const g = cfg().guard;
       if (g) Art.probe([g.bg, g.bgFallback, g.guardianArt, g.guardianFallback, g.princeArt, g.princeFallback]
         .concat(Object.values(g.tools || {}), ...Object.values(g.poses || {}).map((o) => Object.values(o)), Object.values(g.fx || {}))

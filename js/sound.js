@@ -173,6 +173,48 @@
     stars(t) { sparkle(t, 6, 14, 0.06); },
     arrive(t) { pluck(note(9), t, 0.22, { bright: 0.75 }); pluck(note(11), t + 0.06, 0.18, { bright: 0.75 }); },
     whoosh(t) { noise(t, 0.35, 0.22, { f: 400, to: 2400, q: 0.7, attack: 0.12, reverb: 0.2 }); },
+    /* ---- fire: the Fire Goddess fight sounds like flame, steam and water, not stone ---- */
+    crackle(t, n = 6) { for (let i = 0; i < n; i++) noise(t + Math.random() * 0.32, 0.018 + Math.random() * 0.02, 0.18 + Math.random() * 0.15, { type: "highpass", f: 2500 + Math.random() * 3000, reverb: 0.05 }); },
+    fireSwish(t) { // a plain sword through flame: a swish and a soft flare, the fire barely cares
+      noise(t, 0.16, 0.26, { f: 900, to: 3600, q: 0.8, attack: 0.02, reverb: 0.1 });
+      noise(t + 0.04, 0.28, 0.2, { type: "lowpass", f: 700, to: 250, attack: 0.03, reverb: 0.15 });
+      SOUNDS.crackle(t + 0.05, 4);
+    },
+    steam(t) { // the water sword: a splash and a long hiss of steam
+      noise(t, 0.12, 0.3, { f: 1100, to: 500, q: 1.2, reverb: 0.1 });
+      noise(t + 0.03, 0.75, 0.24, { type: "highpass", f: 6500, to: 2600, attack: 0.04, reverb: 0.3 });
+      tone(140, t, 0.18, 0.12, { type: "sine", to: 70, reverb: 0 });
+      SOUNDS.crackle(t + 0.1, 3);
+    },
+    gather(t, n = 1) { // she draws fire into her hands: a rising roar
+      noise(t, 0.7, 0.16 + n * 0.06, { type: "lowpass", f: 180, to: 1100, attack: 0.45, reverb: 0.25 });
+      SOUNDS.crackle(t + 0.2, 5);
+    },
+    fireball(t) { // the throw: a whoosh with a roaring core
+      noise(t, 0.42, 0.28, { f: 300, to: 1600, q: 0.7, attack: 0.05, reverb: 0.2 });
+      noise(t, 0.38, 0.22, { type: "lowpass", f: 600, to: 220, attack: 0.03, reverb: 0.2 });
+      SOUNDS.crackle(t + 0.05, 5);
+    },
+    fireBlock(t) { // fire splashing on the shield: a dull ring and a hiss
+      tone(560, t, 0.22, 0.09, { type: "triangle", to: 470, reverb: 0.3 });
+      noise(t, 0.12, 0.22, { type: "lowpass", f: 900, to: 300, reverb: 0.1 });
+      noise(t + 0.02, 0.4, 0.15, { type: "highpass", f: 5000, to: 2500, reverb: 0.25 });
+    },
+    fireHit(t) { // the prince is burnt: a deep whoomp
+      noise(t, 0.4, 0.36, { type: "lowpass", f: 520, to: 140, attack: 0.01, reverb: 0.2 });
+      tone(95, t, 0.3, 0.16, { type: "sine", to: 55, reverb: 0 });
+      SOUNDS.crackle(t + 0.03, 6);
+    },
+    pour(t) { // the potion poured on the sword or shield: bubbles and a little splash
+      [0, 3, 7, 10].forEach((s, i) => tone(note(s + 12) * 1.5, t + i * 0.05, 0.08, 0.06, { type: "sine", to: note(s + 14) * 1.5, reverb: 0.3 }));
+      noise(t + 0.2, 0.18, 0.2, { f: 1400, to: 700, q: 1, reverb: 0.2 });
+      sparkle(t + 0.25, 3, 16, 0.05);
+    },
+    fade(t) { // her fire dies down: a long sigh of steam and a soft falling chime
+      noise(t, 1.6, 0.22, { type: "highpass", f: 5200, to: 1800, attack: 0.08, reverb: 0.5 });
+      noise(t, 1.1, 0.18, { type: "lowpass", f: 700, to: 120, reverb: 0.4 });
+      [12, 9, 7, 4].forEach((s, i) => pluck(note(s), t + 0.3 + i * 0.18, 0.22, { reverb: 0.8 }));
+    },
     whooshBack(t) { noise(t, 0.35, 0.22, { f: 2400, to: 400, q: 0.7, attack: 0.12, reverb: 0.2 }); },
     open(t) { noise(t, 0.18, 0.12, { f: 1600, to: 900, q: 0.6, attack: 0.03, reverb: 0.2 }); pluck(note(7), t + 0.03, 0.18); },
     pop(t) { tone(500, t, 0.09, 0.12, { type: "sine", to: 900, reverb: 0.15 }); },
