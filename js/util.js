@@ -122,6 +122,14 @@
     has(path) {
       return !!path && loaded.has(path);
     },
+    // resolves once every queued art check has finished (or after ms), so a screen opened straight away
+    // (the ?test= links) shows the painted faces and pictures instead of stand-ins
+    whenIdle(ms = 4000) {
+      const t0 = Date.now();
+      return new Promise((resolve) => (function wait() {
+        if ((!queue.length && !active) || Date.now() - t0 > ms) resolve(); else setTimeout(wait, 50);
+      })());
+    },
   };
 
   window.U = U;

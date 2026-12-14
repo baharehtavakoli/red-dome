@@ -37,6 +37,7 @@
       const btn = bar.querySelector("button");
       const run = async () => {
         btn.disabled = true;
+        await Art.whenIdle(4000); // let the art checks finish so faces and pictures show, not stand-ins
         bar.hidden = true; // out of the way while the piece is playing
         if (id === "onboard") await Onboard.play();
         else if (/^tale\d$/.test(id)) await Tale.play(id, { replay: true });

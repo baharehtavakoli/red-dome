@@ -48,16 +48,20 @@
         const prev = el.querySelector(".tl-prev"), next = el.querySelector(".tl-next");
         let i = -1, busy = false, done = false;
 
-        const srcOf = (p) => (p.img && (!GAME_CONFIG.tryImages || Art.has(p.img)) ? { src: p.img, fit: "cover" } : { src: p.fallback || p.img, fit: p.fit || "cover" });
-
         const show = (n, dir) => {
           if (busy || n < 0 || n >= pages.length) return;
           busy = true;
           const draw = () => {
             i = n;
-            const p = pages[i], s = srcOf(p);
-            img.setAttribute("src", s.src || "");
-            pic.dataset.fit = s.fit;
+            const p = pages[i];
+            // always try the page's own picture first: the art check may not have finished on a fresh load
+            // (that showed the stand-in on page 1); the stand-in is used only if the picture really is missing
+            img.onerror = () => {
+              img.onerror = null;
+              if (p.fallback && p.fallback !== p.img) { img.setAttribute("src", p.fallback); pic.dataset.fit = p.fit || "cover"; }
+            };
+            img.setAttribute("src", p.img || p.fallback || "");
+            pic.dataset.fit = p.img ? "cover" : p.fit || "cover";
             text.textContent = t(p.key);
             num.textContent = `${i + 1} / ${pages.length}`;
             prev.style.visibility = i === 0 ? "hidden" : "";
