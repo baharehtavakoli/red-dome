@@ -266,6 +266,9 @@
        (picking the other language reloads the page in that language). */
     ask(done) {
       const bg = (window.GAME_CONFIG.scene.intro || {}).sky || "";
+      // "reset" only for someone who already has a game to erase, not on a brand-new first launch
+      let hasSave = false;
+      try { hasSave = !!localStorage.getItem(SAVE_KEYS[0]); } catch (e) {}
       const el = document.createElement("div");
       el.id = "lang-pick";
       el.innerHTML = `
@@ -275,7 +278,7 @@
           <p>Choose your language<br><span>زبان بازی را انتخاب کنید</span></p>
           <button class="btn gold wide" data-l="fa">فارسی</button>
           <button class="btn wide" data-l="en">English</button>
-          <button class="lp-reset" data-reset>⟲ Reset game · شروع از اول</button>
+          ${hasSave ? `<button class="lp-reset" data-reset>⟲ Reset game · شروع از اول</button>` : ""}
         </div>`;
       document.body.appendChild(el);
       el.addEventListener("click", (e) => {

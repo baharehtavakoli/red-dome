@@ -192,7 +192,7 @@ window.GAME_CONFIG = {
     tale5: {
       host: "nasrin", kicker: "taleKicker5", title: "tale5Title",
       pages: [
-        { key: "tale5p1", img: "assets/scenes/tale/tale5_1.webp", fallback: "assets/scenes/tale/tale1_3b.webp" },
+        { key: "tale5p1", img: "assets/scenes/tale/tale5_1.webp", fallback: "assets/scenes/tale/tale4_1.webp" },
         { key: "tale5p2", img: "assets/scenes/tale/tale5_2.webp", fallback: "assets/scenes/tale/tale1_1.webp" },
         { key: "tale5p3", img: "assets/scenes/tale/tale5_3.webp", fallback: "assets/scenes/intro/intro_sky.webp" },
       ],
