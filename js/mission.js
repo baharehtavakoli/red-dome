@@ -591,6 +591,12 @@
       const k = who === "prince" && src !== art.prince && G.poseScale && G.poseScale.prince && G.poseScale.prince[name];
       img.style.transformOrigin = "50% 100%";
       img.style.scale = k ? String(k) : "";
+      if (who === "giant") {
+        const fit = (opts.poseFit || {})[name], r = img.getBoundingClientRect();
+        const w = Math.min(r.width, r.height * (img.naturalWidth || 2) / (img.naturalHeight || 3)); // the painting's drawn width
+        img.style.scale = fit ? String(fit.s) : "";
+        img.style.translate = fit && fit.x ? `${Math.round(fit.x * w)}px 0` : "";
+      }
     };
     const go = (el, x, ms, extra = "", easing = "cubic-bezier(.2,.8,.2,1)") => {
       const from = el._t || "translateX(0px)", to = `translateX(${x}px) ${extra}`;
@@ -608,7 +614,13 @@
       fxEl.appendChild(d); setTimeout(() => d.remove(), ms); return d;
     };
     const flash = (el, ms) => { const img = el.querySelector("img"); img.classList.add("whiteout"); setTimeout(() => img.classList.remove("whiteout"), ms); };
-    const num = (at, text, cls, lv = 2) => put("bt-num " + cls, at, U.esc(text), 1100, `--fs:${26 + lv * 6}px`);
+    // floating text never runs off the screen: long words are nudged back inside
+    const num = (at, text, cls, lv = 2) => {
+      const d = put("bt-num " + cls, at, U.esc(text), 1100, `--fs:${26 + lv * 6}px`);
+      const w = d.offsetWidth, W = fxEl.clientWidth;
+      if (w) d.style.left = `${Math.min(Math.max(at.x, w / 2 + 20), W - w / 2 - 20)}px`;  // room for its pop-in scale
+      return d;
+    };
     const boom = (at, lv, cls = "") => put("bt-boom " + cls, at, "", 400, `--s:${70 + lv * 26}px`);
     const burst = (at, n, kind = "", up = false) => {
       for (let i = 0; i < n; i++) {
@@ -628,6 +640,7 @@
     const hud = () => {
       $(".bt-bar.g span").style.width = `${(Math.max(0, gHp) / gMax) * 100}%`;
       $(".bt-bar.p span").style.width = `${(Math.max(0, pHp) / pMax) * 100}%`;
+      layer.style.setProperty("--heat", (0.35 + 0.65 * Math.max(0, gHp) / gMax).toFixed(3));
       $(".bt-shield").classList.toggle("on", mist);
       shieldBtn.classList.toggle("mist", mist);
       swordBtn.classList.toggle("water", water > 0);
@@ -658,9 +671,10 @@
       const at = spot(gEl, 0.5 + (Math.random() - 0.5) * 0.12, 0.45);
       slash(at, wet ? 3 : 1, Math.random() < 0.5, wet);
       if (wet) {
-        Sfx.play("steam"); boom(at, 3, "water"); burst(at, 12, "drop"); flash(gEl, 110); anim(layer, "shake", 300);
+        Sfx.play("steam"); boom(at, 3, "water"); burst(at, 12, "drop"); burst(spot(gEl, 0.5, 0.4), 7, "steam", true);
+        anim(gEl, "doused", 700); anim(layer, "shake", 300);
       } else {
-        Sfx.play("fireSwish"); burst(at, 7, "ember");
+        Sfx.play("fireSwish"); burst(at, 7, "ember"); anim(gEl, "flicker", 300);
       }
       gHp -= v;
       hits++;
@@ -669,7 +683,7 @@
       // the first plain hit tells the player why the fire hardly cares
       if (!wet && !warned) {
         warned = true;
-        setTimeout(() => { if (!over) num(spot(gEl, 0.5, 0.16), t("fireWeak"), "magic", 1); }, 240);
+        setTimeout(() => { if (!over) num(spot(gEl, 0.5, 0.16), t("fireWeak"), "magic", -1); }, 240);
         potEls.forEach((p) => p.classList.contains("full") && anim(p, "call", 900));
       }
       await sleep(wet ? 100 : 50);
@@ -692,7 +706,7 @@
       blockUntil = t0 + 820;
       shieldReady = t0 + 1150;
       shieldAt = t0;
-      Sfx.play("select");
+      Sfx.play("shieldUp");
       anim(shieldBtn, "press", 200);
       shieldBtn.classList.add("up");
       if (!attacking) pose(pEl, "prince", "block");
@@ -706,6 +720,19 @@
       const w = (img.naturalWidth || 2) * k, h = (img.naturalHeight || 3) * k;
       return { x: r.left - s.left + (r.width - w) / 2 + w * fx, y: r.top - s.top + (r.height - h) + h * fy };
     };
+    // her tell: sparks from all around stream into her as she gathers the fire
+    const gatherEmbers = () => {
+      const c = artSpot(gEl, 0.6, 0.4);
+      for (let i = 0; i < 9; i++) {
+        const ang = Math.random() * Math.PI * 2, r = 70 + Math.random() * 60;
+        const e = put("bt-spark ember fg-in", { x: c.x + Math.cos(ang) * r, y: c.y + Math.sin(ang) * r }, "", 700,
+          `--dx:${-Math.cos(ang) * r}px;--dy:${-Math.sin(ang) * r}px;animation-delay:${Math.round(Math.random() * 220)}ms`);
+        e.style.setProperty("--rot", "0deg");
+      }
+    };
+    // a low bed of crackling fire under the whole fight
+    const bed = setInterval(() => { if (over || !document.body.contains(layer)) return clearInterval(bed); if (!paused()) Sfx.play("fireBed"); }, 1100);
+
     /* ---- the goddess: gathers fire (her glow is the only tell), then throws it from where she floats:
        a fireball from one palm, or a low wave of flame from both ---- */
     async function strike(ph) {
@@ -713,12 +740,14 @@
       gEl.classList.add("striking", "charging");
       chargeAt = now();
       Sfx.play("gather");
+      gatherEmbers();
       await wait(ph.tell);
       if (over) return;
       const kind = Math.random() < 0.5 ? "a" : "b";
       gEl.classList.remove("charging");
       pose(gEl, "giant", "throw_" + kind);
       Sfx.play("fireball");
+      anim(layer, "firelight", 520);
       // a: the small fireball from one palm, aimed high; b: the big one cast with both hands, at his chest
       const from = artSpot(gEl, 0.87, kind === "a" ? 0.27 : 0.26);
       const at = kind === "a" ? spot(pEl, 0.42, 0.36) : spot(pEl, 0.45, 0.5);
@@ -743,7 +772,7 @@
           const g = spot(gEl, 0.5, 0.4);
           boom(g, 2, "water"); burst(g, 10, "drop");
           num(g, "-2", "dmg", 2);
-          num(spot(pEl, 0.4, 0.22), t("fireMistHit"), "block", 1);
+          num(spot(pEl, 0.4, 0.22), t("fireMistHit"), "block", 0);
         } else {
           num(spot(pEl, 0.4, 0.22), t("guardBlocked"), "block", 1);
         }
@@ -754,7 +783,7 @@
         Sfx.play("fireHit");
         pose(pEl, "prince", "hurt");
         boom(at, 3, "hurt");
-        flash(pEl, 120);
+        anim(pEl, "burnt", 420); // scorched orange for a moment, not a white silhouette
         burst(at, 9, "ember");
         anim(layer, "flash", 500);
         num(at, `-${ph.dmg}`, "hurt", 3);
@@ -776,7 +805,7 @@
         gEl.classList.add("angry");
         Sfx.play("gather", 2);
         anim(layer, "flash", 500);
-        num(spot(gEl, 0.5, 0.15), t("fireAngry"), "hurt", 1);
+        num(spot(gEl, 0.5, 0.15), t("fireAngry"), "hurt", 0);
       }
     }
     async function giantLoop() {
@@ -808,12 +837,12 @@
       if (onto === "sword") {
         water = Math.min(6, water + 3);
         anim(swordBtn, "charge", 600);
-        num(spot(pEl, 0.4, 0.2), t("fireWater"), "water", 1);
+        num(spot(pEl, 0.4, 0.2), t("fireWater"), "water", 0);
       } else {
         mist = true;
         anim(shieldBtn, "charge", 600);
         anim($(".bt-shield"), "pop", 400);
-        num(spot(pEl, 0.4, 0.2), t("fireMist"), "block", 1);
+        num(spot(pEl, 0.4, 0.2), t("fireMist"), "block", 0);
       }
       hud();
     }
@@ -828,11 +857,18 @@
       burst(at, 12, "drop");
       await sleep(200);
       still(gEl);
+      // cross-fade: the last pose melts away over the fading one, with steam rising
+      const ghost = gEl.querySelector("img").cloneNode();
+      ghost.classList.add("fg-ghost");
+      gEl.appendChild(ghost);
       pose(gEl, "giant", "fallen");
-      gEl.classList.remove("angry", "striking", "front");
+      gEl.classList.remove("angry", "striking", "front", "charging");
       gEl.classList.add("fallen");
       Sfx.play("fade");
-      await sleep(1400);
+      burst(spot(gEl, 0.5, 0.35), 10, "steam", true);
+      setTimeout(() => burst(spot(gEl, 0.5, 0.55), 8, "steam", true), 350);
+      setTimeout(() => ghost.remove(), 900);
+      await sleep(1700);
       layer.classList.remove("in");
       await sleep(400);
       layer.remove();

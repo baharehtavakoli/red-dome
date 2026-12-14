@@ -1978,8 +1978,9 @@ html[dir="rtl"] #mission .fg-tip { font-family: "Vazirmatn", sans-serif; line-he
 @keyframes fg-ember { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 15% { opacity: 1; }
   100% { transform: translate(var(--dx), -150px) scale(.3); opacity: 0; } }
 /* her fire dies: the light in the cave goes out with her */
-#mission .bt.fire .bt-guardian.fallen .fg-aura, #mission .bt.fire .bt-guardian.fallen .fg-embers { opacity: 0; }
-#mission .bt.fire .bt-guardian.fallen .fg-floor { opacity: .25; }
+#mission .bt.fire .bt-guardian.fallen .fg-aura, #mission .bt.fire .bt-guardian.fallen .fg-embers { opacity: 0; animation: none; }
+#mission .bt.fire .bt-guardian.fallen .fg-floor { opacity: .25; animation: none; }
+#mission .bt.fire:has(.bt-guardian.fallen) .bt-stage::after { animation: none; opacity: .3; transition: opacity 1.4s; }
 #mission .bt.fire .bt-guardian.fallen img { animation: none; filter: none; }
 @media (prefers-reduced-motion: reduce) { #mission .bt.fire .fg-embers { display: none; } #mission .bt.fire .fg-aura, #mission .bt.fire .fg-floor, #mission .bt.fire .bt-guardian img { animation: none; } }
 
@@ -1988,3 +1989,36 @@ html[dir="rtl"] #mission .fg-tip { font-family: "Vazirmatn", sans-serif; line-he
 #mission .fg-shot.art.a { width: 132px; }
 #mission .fg-shot.art.b { width: 176px; }
 #mission .fg-shot.art img { display: block; width: 100%; height: auto; }
+
+/* ---------- the Fire Goddess fight, polish pass ---------- */
+/* her heat follows her health: aura, floor light and the cave's firelight dim as she weakens (--heat 1 -> .35) */
+#mission .bt.fire { --heat: 1; }
+#mission .bt.fire .fg-aura { background: radial-gradient(closest-side, rgba(255, 190, 80, calc(.55 * var(--heat))), rgba(255, 120, 30, calc(.3 * var(--heat))) 45%, rgba(255, 90, 20, 0) 100%); }
+#mission .bt.fire .fg-floor { background: radial-gradient(closest-side, rgba(255, 200, 100, calc(.75 * var(--heat))), rgba(255, 130, 40, calc(.4 * var(--heat))) 50%, rgba(255, 100, 30, 0) 100%); }
+#mission .bt.fire .bt-stage::after { background: radial-gradient(ellipse 46% 42% at 27% 66%, rgba(255, 130, 40, calc(.32 * var(--heat))), rgba(255, 110, 30, calc(.1 * var(--heat))) 60%, transparent 100%); }
+/* when she is enraged her light turns deeper red */
+#mission .bt.fire .bt-guardian.angry .fg-aura, #mission .bt.fire .bt-guardian.angry .fg-floor { filter: hue-rotate(-18deg) saturate(1.5); }
+/* the throw lights up the whole cave for a moment */
+#mission .bt.fire.firelight .bt-stage::after { animation: fg-throwlight .52s ease-out; }
+@keyframes fg-throwlight { 0% { opacity: 1; filter: brightness(1); } 25% { opacity: 1; filter: brightness(2.2); } 100% { opacity: .85; filter: brightness(1); } }
+/* sparks stream into her while she gathers */
+#mission .bt-spark.fg-in { animation-name: fg-spark-in; animation-duration: .5s; animation-timing-function: ease-in; animation-fill-mode: both; }
+@keyframes fg-spark-in { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.3); opacity: 0; } }
+/* water: she is doused — dimmed and steaming, never a white silhouette; a sword alone only makes her flicker */
+#mission .bt.fire .bt-guardian.doused img { animation: fg-doused .7s ease-out; }
+@keyframes fg-doused { 0%, 20% { filter: hue-rotate(-16deg) saturate(1.25) brightness(.8) drop-shadow(0 0 3px rgba(150, 40, 20, .5)); } 100% { filter: drop-shadow(0 0 8px rgba(255, 150, 50, .55)); } }
+#mission .bt.fire .bt-guardian.doused .fg-aura, #mission .bt.fire .bt-guardian.doused .fg-floor { filter: brightness(.35); transition: filter .12s; }
+#mission .bt.fire .bt-guardian .fg-aura, #mission .bt.fire .bt-guardian .fg-floor { transition: filter .6s; }
+#mission .bt.fire .bt-guardian.flicker img { animation: fg-flick .3s steps(3); }
+@keyframes fg-flick { 50% { filter: brightness(1.25) drop-shadow(0 0 12px rgba(255, 170, 60, .9)); } }
+#mission .bt-spark.steam { width: 22px; height: 22px; margin: -11px; border-radius: 50%; filter: blur(3px);
+  background: radial-gradient(circle, rgba(255, 255, 255, .85), rgba(230, 236, 245, .4) 60%, rgba(230, 236, 245, 0)); box-shadow: none; animation-duration: 1.1s; }
+/* when the prince is burnt the flash is fire-orange, not red paint */
+#mission .bt.fire.flash::after { background: radial-gradient(ellipse at 70% 55%, rgba(255, 150, 40, .5), rgba(220, 70, 20, .25) 70%, rgba(220, 70, 20, 0)); }
+#mission .bt.fire .bt-prince.burnt img { animation: fg-burnt .42s ease-out; }
+@keyframes fg-burnt { 0% { filter: sepia(1) saturate(3.5) hue-rotate(-18deg) brightness(1.35) drop-shadow(0 0 12px #ff8a1e); } 100% { filter: none; } }
+/* the last pose melts into the fading one */
+#mission .bt.fire .bt-guardian .fg-ghost { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: contain; object-position: bottom;
+  pointer-events: none; animation: fg-ghost .9s ease-out forwards; }
+@keyframes fg-ghost { to { opacity: 0; filter: brightness(1.4) blur(2px); transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { #mission .bt.fire .bt-guardian .fg-ghost { display: none; } }

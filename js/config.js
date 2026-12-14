@@ -212,6 +212,9 @@ window.GAME_CONFIG = {
     fire: { host: "nasrin", reward: { energy: 30, stars: 6 }, giantHp: 36, princeHp: 6,   // its temper is FIRE_PHASES in mission.js
             bg: "assets/scenes/battle/fire_bg.webp", potion: "assets/scenes/battle/potion_water.webp",
             shots: { a: "assets/scenes/battle/fireball_a.webp", b: "assets/scenes/battle/fireball_b.webp" },   // her painted fireballs
+            // the poses were painted at slightly different sizes: scale (from her base) and shift (part of her width)
+            // so her head stays where it is in the standing pose and she does not jump when she throws
+            poseFit: { throw_a: { s: 1.08, x: 0.07 }, throw_b: { s: 1.03, x: 0.07 }, fallen: { s: 1.08, x: 0 } },
             // the Fire Goddess (ART_BRIEF_FIRE_GODDESS.md): she throws fire, a fireball (a) or a wave (b)
             poses: { idle: "assets/scenes/battle/goddess_idle.webp", throw_a: "assets/scenes/battle/goddess_throw_a.webp",
                      throw_b: "assets/scenes/battle/goddess_throw_b.webp", fallen: "assets/scenes/battle/goddess_fallen.webp" } },

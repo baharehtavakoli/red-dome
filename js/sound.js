@@ -174,7 +174,15 @@
     arrive(t) { pluck(note(9), t, 0.22, { bright: 0.75 }); pluck(note(11), t + 0.06, 0.18, { bright: 0.75 }); },
     whoosh(t) { noise(t, 0.35, 0.22, { f: 400, to: 2400, q: 0.7, attack: 0.12, reverb: 0.2 }); },
     /* ---- fire: the Fire Goddess fight sounds like flame, steam and water, not stone ---- */
-    crackle(t, n = 6) { for (let i = 0; i < n; i++) noise(t + Math.random() * 0.32, 0.018 + Math.random() * 0.02, 0.18 + Math.random() * 0.15, { type: "highpass", f: 2500 + Math.random() * 3000, reverb: 0.05 }); },
+    crackle(t, n = 6, g = 1) { for (let i = 0; i < n; i++) noise(t + Math.random() * 0.32, 0.016 + Math.random() * 0.02, g * (0.1 + Math.random() * 0.12), { type: "highpass", f: 2500 + Math.random() * 3000, reverb: 0.05 }); },
+    fireBed(t) { // under the fight: a soft roar of the fire and a few quiet crackles
+      noise(t, 1.2, 0.05, { type: "lowpass", f: 260, to: 200, attack: 0.4, reverb: 0.2 });
+      SOUNDS.crackle(t + 0.2, 2 + Math.floor(Math.random() * 3), 0.45);
+    },
+    shieldUp(t) { // the shield swung up: a short metal swish
+      noise(t, 0.1, 0.16, { f: 1800, to: 3400, q: 1.5, reverb: 0.05 });
+      tone(880, t + 0.03, 0.12, 0.04, { type: "triangle", to: 760, reverb: 0.2 });
+    },
     fireSwish(t) { // a plain sword through flame: a swish and a soft flare, the fire barely cares
       noise(t, 0.16, 0.26, { f: 900, to: 3600, q: 0.8, attack: 0.02, reverb: 0.1 });
       noise(t + 0.04, 0.28, 0.2, { type: "lowpass", f: 700, to: 250, attack: 0.03, reverb: 0.15 });
